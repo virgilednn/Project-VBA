@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-15 • Consolidation P0 et versionnage
+
+- Versionnage du socle complet en commits ciblés, exclusion des fichiers locaux et de l’ancienne copie de classeur.
+- Couverture étendue à 33 tests Python et 7 tests Node ; contrôles Ruff check et format réussis.
+- Focus clavier du plan et navigation croisée fiabilisés ; messages de lecture Excel clarifiés.
+- Audits statiques VBA/lanceurs et conformité ; matrice, état du projet, parcours, UML et décisions alignés.
+
 ## 2026-12-15 • Chaîne Excel et recette
 
 - Deux UserForms intégrés au classeur, navigation, validation des saisies et export CSV. Recette de modification et d’export dans Excel sur macOS.

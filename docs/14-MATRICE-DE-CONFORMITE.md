@@ -7,16 +7,16 @@ ID | Exigence | Source | Priorité | Solution envisagée | Critère d’acceptat
 REQ-001 | TP1 et validation client | §4 TP1 | OBLIGATOIRE · P0 | Cadrage 01 et présentation 12 | Accord sur périmètre, outils et critères | T1 | À valider
 REQ-002 | Binôme et maîtrise de l’IA | §1, §3 | OBLIGATOIRE · P0 | Relecture croisée des suggestions | Chaque élève explique un calcul et ses limites | T8 | À faire
 REQ-003 | Deux UserForms reliés | §3 VBA | OBLIGATOIRE · P0 | Affectation et contrôle | Navigation aller-retour sans perte | T2 | Vérifié sur Excel Mac
-REQ-004 | Événements et saisie guidée | §3 VBA | OBLIGATOIRE · P0 | Initialize, Change, AfterUpdate, Click | Listes filtrées et erreur de poids explicite | T2 | Saisie et refus du poids nul vérifiés sur Excel Mac
+REQ-004 | Événements et saisie guidée | §3 VBA | OBLIGATOIRE · P0 | Initialize, Change, Click, KeyDown, DblClick | Listes filtrées et erreur de poids explicite | T2 | Saisie et refus du poids nul vérifiés sur Excel Mac
 REQ-005 | Module standard paramétré | §3 VBA | OBLIGATOIRE · P0 | modExpedition | ≥ 3 Function et ≥ 3 Sub à paramètres typés | T3 | Vérifié dans le source
 REQ-006 | Typage et commentaires VBA | §3 VBA | OBLIGATOIRE · P0 | Option Explicit en tête de chaque module et formulaire | Compilation et revue de chaque variable | T3 | Vérifié dans le source, macro exécutée sur Excel Mac
 REQ-007 | Lecture Excel vers VBA | Lien 1, §3 | OBLIGATOIRE · P0 | Références et paramètres sur feuilles | Modification visible à la réouverture | T2 | Références chargées sur Excel Mac
 REQ-008 | Création et modification VBA vers Excel | Lien 1 | OBLIGATOIRE · P0 | Écriture par identifiant | Correction sans doublon | T2 | Modification vérifiée sur Excel Mac
 REQ-009 | Export structuré vers Python | Lien 1 | OBLIGATOIRE · P0 | CSV document 05 | Fichier exporté accepté sans retouche | T2 | Export et lecture vérifiés sur Excel Mac
 REQ-010 | Classes Python | §3 Python | OBLIGATOIRE · P0 | Palette, Trip, Renderer | Objets instanciés lors de la génération | T6 | Testé
-REQ-011 | PEP 8 et fonctions commentées ≤ 25 lignes | §3 Python | OBLIGATOIRE · P0 | Ruff, docstrings, contrôle AST | Aucune infraction détectée | T5 | Testé
+REQ-011 | PEP 8 et fonctions commentées ≤ 25 lignes | §3 Python | OBLIGATOIRE · P0 | Ruff, docstrings, contrôle AST | Aucune infraction détectée | T5 | Testé ; Ruff check et format réussis
 REQ-012 | Lecture de l’échange | Lien 2 | OBLIGATOIRE · P0 | DictReader UTF-8 | 17 lignes de démonstration lues | T4 | Testé
-REQ-013 | Paramétrage externe complet | Lien 2, §3 | OBLIGATOIRE · P0 | JSON pour limites par type, seuil, séquence, horaires, chemins et libellés | Changer les paramètres sans éditer Python ou HTML | T8 | Paramètres métier externalisés
+REQ-013 | Paramétrage externe complet | Lien 2, §3 | OBLIGATOIRE · P0 | JSON pour limites, seuil, séquence, horaires, chemins et libellés ; 12 positions et tons de badge relèvent du rendu | Changer les paramètres sans éditer Python ou HTML | T8 | Paramètres métier externalisés
 REQ-014 | Contrôle de masse | Contexte, §6 | OBLIGATOIRE · P0 | Somme par camion et limite du type | 3 090 kg sur 3 000 signale une surcharge | T4 | Testé
 REQ-015 | Contrôle de volume | Contexte, §6 | OBLIGATOIRE · P0 | Somme des m³ et plafond du type | 24 m³ sur 23 signalés même en surcharge | T4 | Testé
 REQ-016 | Cohérence ordre et tournée | Contexte, §6 | OBLIGATOIRE · P0 | Rangs et arrêts triés | 1, 2, 1 signalé dans les deux sens | T4 | Testé
@@ -34,14 +34,14 @@ REQ-027 | Aucune règle métier côté HTML | Exigences HTML 1 | OBLIGATOIRE · 
 REQ-028 | Navigation croisée et provenance | Exigences HTML 2 | OBLIGATOIRE · P0 | Liens, date, heure et fichier source | Chaque page donne accès à l’autre et identifie le lot | T6, T7 | Généré
 REQ-029 | Partage hors connexion | Exigences HTML 3 | OBLIGATOIRE · P0 | Ressources incorporées | Deux fichiers seuls ouverts sur poste vierge | T7 | Vérifié hors connexion dans Chromium Mac
 REQ-030 | Actualisation après nouvelle saisie | Lien 3 | OBLIGATOIRE · P0 | Export puis relance et rechargement | Même alerte dans les deux vues après modification | T8 | Vérifié sur Excel Mac
-REQ-031 | Scénario surcharge ou séquence via VBA | Tableau HTML 1 | OBLIGATOIRE · P0 | Modifier PL-011 | Alerte visible dans le flux | T8 | Vérifié sur Excel Mac, scénario inverse 980 → 800 kg
-REQ-032 | Scénario changement de configuration | Tableau HTML 2 | OBLIGATOIRE · P0 | Porter la limite à 3 500 kg | Dijon sans alerte après relance | T8 | Couvert par la recette de génération
-REQ-033 | Versionnage et sauvegardes régulières | §3, §6 | OBLIGATOIRE · P0 | Git, commits par jalon et sauvegarde du binôme | Historique explicite et copie récupérable | T9 | En cours
+REQ-031 | Scénario surcharge ou séquence via VBA | Tableau HTML 1 | OBLIGATOIRE · P0 | Modifier PL-011 | Alerte visible dans le flux | T8 | Recette 980 → 800 vérifiée sur Excel Mac ; remise à 980 couverte par test CSV
+REQ-032 | Scénario changement de configuration | Tableau HTML 2 | OBLIGATOIRE · P0 | Porter la limite à 3 500 kg | Dijon sans alerte après relance | T8 | Couvert par test de génération à 3 500 kg
+REQ-033 | Versionnage et sauvegardes régulières | §3, §6 | OBLIGATOIRE · P0 | Git, commits par jalon et sauvegarde du binôme | Historique explicite et copie récupérable | T9 | Historique Git actualisé par étapes
 REQ-034 | Socle TP2 | §4 TP2 | OBLIGATOIRE · P0 | Classeur et contrat de données | Export opérationnel et commit | T2 | Socle vérifié sur Excel Mac
 REQ-035 | Chaîne TP3 | §4 TP3 | OBLIGATOIRE · P0 | Intégration et UML avancé | Cas complet rejoué depuis Excel | T8 | Chaîne vérifiée sur Excel Mac
 REQ-036 | Consolidation TP4 | §4 TP4 | OBLIGATOIRE · P0 | Recette d’ergonomie, limites et remise | Version stable vérifiée sur poste cible | T9 | Recette Windows ouverte
 REQ-037 | Document de choix | §5 | OBLIGATOIRE · P0 | Documents 04, 05 et 13 | Formats, algorithmes et organisation justifiés selon accord TP1 | T9 | Document livré
-REQ-038 | Diagramme UML 2.x | §5 | OBLIGATOIRE · P0 | Mermaid document 05 | Classes, attributs, méthodes et relations conformes au code final | T9 | Diagramme livré
+REQ-038 | Diagramme UML 2.x | §5 | OBLIGATOIRE · P0 | Mermaid document 05 | Classes, attributs, méthodes et relations conformes au code final | T9 | Diagramme actualisé avec les méthodes du code final
 REQ-039 | Programme complet versionné | §5 | OBLIGATOIRE · P0 | Classeur, sources, JSON, tests, données et HTML | Exécution depuis copie propre | T9 | Livrables disponibles localement
 REQ-040 | Notice opérateur et maintenance | §5 | OBLIGATOIRE · P0 | README et parcours 07 | Un tiers saisit, génère, règle et reprend le code | T9 | Notice livrée
 REQ-041 | Démo en direct et questions | §4–6 | OBLIGATOIRE · P0 | Scénario 12 partagé | Chaque élève exécute et explique une modification | T8 | À faire

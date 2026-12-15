@@ -9,6 +9,7 @@
 | Pas de SQLite ni IndexedDB | Excel assure la persistance cible, les vues restent des instantanés partageables | Historique multi-utilisateur |
 | Mermaid et Git | Diagramme textuel révisable, versions explicites, historique du binôme | Export UML final |
 | Ruff, unittest et Node | Style automatisé, cas métier isolés et JS testable sans paquet. Contrôle réel navigateur distinct | Poste de recette |
+| Douze positions graphiques et tons de badge dans le rendu | Limite du dessin SVG et présentation, sans effet sur les capacités ni les contrôles. Au-delà de douze palettes, le plan de dessus reste exhaustif | Nouveau schéma ou charte visuelle |
 
 Le choix d'une horloge fixe rend les exemples reproductibles. Remplacer par une date de service avant le suivi multi-jours. Consigner après validation TP1 les éventuelles divergences client et traduire chaque changement en test.
 

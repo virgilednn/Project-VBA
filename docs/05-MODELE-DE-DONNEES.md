@@ -47,11 +47,35 @@ class Renderer {
   +dashboard() str
   +flow(rows) str
   +scene(i,t) str
+  +plan(i,t) str
+  +inspection(i,t) str
+  +control_table() str
   +page(page,content,stamp) str
+}
+class domain {
+  <<module>>
+  +read_rows(path, cfg) list
+  +parse_palette(record, cfg) Palette
+  +controls(items, totals, limits, cfg, missing)
+  +primary_issue(t, cfg) tuple
+  +summary(trips, cfg) dict
+  +percent(ratio) str
+  +stage(p, t) str
+}
+class validation {
+  <<module>>
+  +validate_config(cfg, source_key) None
+}
+class excel {
+  <<module>>
+  +read_excel(path, cfg) list
 }
 Trip "0..1" o-- "0..*" Palette : rows
 Renderer "1" --> "1..*" Trip : trips
 Renderer ..> Palette : cartes
+domain ..> Palette
+domain ..> Trip
+excel ..> domain : read_palettes
 ```
 
-Le diagramme présente les objets de la chaîne Python et leurs relations. `Trip.evaluate` sélectionne et trie les affectations, calcule les taux, puis contrôle la capacité, la séquence et, si un manifeste est fourni, les palettes attendues. `Renderer` utilise ces résultats pour produire les deux pages à partir des mêmes objets.
+`Trip.evaluate` sélectionne et trie les affectations, calcule les taux, puis appelle `controls` pour la capacité, la séquence et, si un manifeste est fourni, les palettes attendues. Les fonctions `priority`, `action`, `remaining` et `summary` alimentent les contrôles prioritaires et les indicateurs. `Renderer` utilise ces résultats pour produire les deux pages à partir des mêmes objets. `validation.validate_config` contrôle le JSON avant lecture ; `excel.read_excel` relit les cellules enregistrées du classeur et transmet les lignes à `domain.read_palettes`.

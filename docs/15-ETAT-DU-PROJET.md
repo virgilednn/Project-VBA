@@ -5,10 +5,10 @@ Le classeur de livraison est [data/LOADFLOW.xlsm](../data/LOADFLOW.xlsm). Le jeu
 | Vérification | Résultat observé |
 |---|---|
 | Excel macOS 16.115.2 | Ouverture des deux UserForms, retour à la fiche depuis le contrôle, refus du poids nul, modification de PL-011, export depuis le formulaire |
-| Chaîne Excel → CSV → HTML | L’export issu d’Excel contient 17 palettes et 800 kg pour PL-011. Python calcule Dijon à 2 910 kg, soit 97 %, et affiche la vigilance dans les deux pages |
-| Projet VBA | Les deux objets UserForm ont été reconstruits. Les cinq sources de maintenance correspondent au code embarqué |
-| Python | 22 tests réussis, contrôle de style et de format Ruff réussi |
-| Navigateur macOS | Chromium hors connexion, navigation croisée, sélection clavier, plan et filtres essayés entre 320 et 1 440 px |
+| Chaîne Excel → CSV → HTML | Recette à 800 kg : l’export issu d’Excel contient 17 palettes et 800 kg pour PL-011. Python calcule Dijon à 2 910 kg, soit 97 %, et affiche la vigilance dans les deux pages |
+| Projet VBA | Les deux objets UserForm ont été reconstruits. Audit statique : les cinq sources de maintenance correspondent au code embarqué du classeur |
+| Python | 33 tests réussis, 7 tests Node réussis, contrôles Ruff check et format réussis |
+| Navigateur macOS | Chromium headless : navigation croisée, sélection clavier, plan, filtres et absence de requête externe vérifiés à 1440×900, 1024×768, 768×1024 et 390×844 ; revue visuelle humaine à confirmer |
 | Excel Windows | Recette native à exécuter. Le lanceur Windows et les branches VBA Windows sont fournis |
 | Soutenance | Faire valider les conventions de tournée et répartir la démonstration entre les deux membres du binôme |
 
