@@ -50,11 +50,13 @@ def value(cell, texts):
     kind = cell.get("t", "n")
     raw = cell.findtext("{*}v", "")
     if cell.find("{*}f") is not None or kind == "e":
-        raise ValueError(f"{cell.get('r')} exige une valeur sans formule")
+        raise ValueError(f"{cell.get('r')} : formule ou erreur Excel refusée")
     if kind == "inlineStr":
         text = cell.find("{*}is")
         return cell_text(text) if text is not None else ""
     if kind == "s":
+        if not (raw.isascii() and raw.isdigit()):
+            raise ValueError(f"Texte invalide en {cell.get('r')}")
         idx = int(raw)
         if not 0 <= idx < len(texts):
             raise ValueError(f"Texte absent en {cell.get('r')}")
@@ -93,5 +95,11 @@ def read_excel(path, cfg):
         with ZipFile(path) as archive:
             rows = records(worksheet(archive), strings(archive))
             return read_palettes(rows, cfg, str(path))
-    except (BadZipFile, KeyError, xml.ParseError, ArithmeticError) as exc:
+    except (
+        BadZipFile,
+        OSError,
+        KeyError,
+        xml.ParseError,
+        ArithmeticError,
+    ) as exc:
         raise ValueError(f"Classeur Excel illisible — {path}") from exc
