@@ -1,0 +1,33 @@
+{
+  "paths": {
+    "input":"data/expeditions_camions.csv", "output":"web_output",
+    "dashboard":"dashboard_expeditions.html", "flow":"flux_expeditions.html",
+    "layout":"ui/layout.html", "style":"ui/style.css", "logo":"ui/logo.svg",
+    "script":"ui/view.js", "truck":"ui/truck.svg"
+  },
+  "separator":";", "clock":"14:00", "window_min":45, "warning":0.9,
+  "reverse_delivery":true,
+  "types":{"Porteur":{"kg":8000,"m3":32},"Fourgon":{"kg":3000,"m3":16}},
+  "trips":{
+    "TR-104":["Porteur","Lyon","14:15","Q04"],
+    "TR-208":["Fourgon","Dijon","14:35","Q02"],
+    "TR-315":["Porteur","Annecy","15:10","Q06"],
+    "TR-412":["Fourgon","Grenoble","16:00","Q01"]
+  },
+  "labels":{
+    "brand":"LOADFLOW","tagline":"Smart Logistics. Perfect Loading.",
+    "dashboard":"Tableau de bord","flow":"Flux d’expédition",
+    "demo":"Données fictives","time":"Heure simulée","generated":"Généré le",
+    "source":"Source","operations":"Exploitation","next":"Prochains départs",
+    "preview":"Plan de chargement","chart":"Charge par camion",
+    "average":"Charge moyenne","issues":"Camions en alerte","ready":"Palettes prêtes","soon":"Départs imminents",
+    "weight":"Poids","volume":"Volume","count":"palettes","unit":"kg","cube":"m³",
+    "ok":"Conforme","near":"Seuil atteint","heavy":"Surcharge","large":"Excès de volume","order":"Séquence incorrecte",
+    "truck":"Camion","destination":"Destination","dock":"Quai","departure":"Départ","status":"Contrôle","rank":"Pose","stop":"Livraison",
+    "waiting":"En attente","assigned":"Affectées","loading":"En chargement","alert":"À contrôler",
+    "free":"Libre","loaded":"Chargée","planned":"Prévue","empty":"Aucune palette",
+    "note":"Simulation pédagogique · Schéma indicatif, sans validation de sécurité.",
+    "inspect":"Sélectionnez un camion pour examiner son chargement.",
+    "invalid":"Données ou paramètres invalides","missing":"Non affectée","minutes":"min"
+  }
+}

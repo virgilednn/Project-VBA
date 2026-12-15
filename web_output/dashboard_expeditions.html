@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOADFLOW · Tableau de bord</title><style>:root{color-scheme:dark;--muted:#a2b2c9;--edge:#25334a;--blue:#609eff;--cyan:#37d8ec}
+*{box-sizing:border-box}
+body{margin:0;background:#090d14;color:#f8fafc;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:216px;background:#0d1420;border-right:1px solid var(--edge);padding:24px 16px;display:flex;flex-direction:column}
+aside strong,nav a,.line,header,footer,.gauge{display:flex;align-items:center;gap:12px}
+aside strong{font-size:20px;letter-spacing:1px;margin:0 6px 44px}
+aside small{margin:auto 6px 0}
+nav a{padding:13px 10px;margin-bottom:6px;color:var(--muted);text-decoration:none;font-weight:550;border-radius:8px}
+nav svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+.dashboard a.dashboard,.flow a.flow,nav a:hover{color:#92c1ff;background:#172b49}
+main{margin-left:216px;padding:0 3vw 32px;max-width:1700px}
+header,footer,.line{justify-content:space-between}
+header,footer,small{font-size:13px;color:var(--muted)}
+header{height:74px;border-bottom:1px solid var(--edge)}
+.demo,code,.good,.bad{font-size:12px;font-weight:600;background:#162c48;color:#96caff;border-radius:6px;padding:5px 9px}
+h1{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.04em;margin:22px 0 18px}
+h2{font-size:17px;margin:0 0 4px;letter-spacing:-.025em}
+.metrics,.split,.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+section{background:#111927;border:1px solid var(--edge);border-radius:14px;padding:20px;min-width:0}
+.metrics section{padding:16px 20px}
+.metrics strong{display:block;font-size:30px;font-weight:600;letter-spacing:-1px;margin-top:3px}
+.metrics section:nth-child(2) strong{color:#ffb559}
+.metrics section:nth-child(3) strong{color:#44dfb0}
+.split{grid-template-columns:1.35fr 1fr}
+.split section:first-child{display:grid;align-items:center}
+article>svg{display:block;width:100%;margin:12px auto;max-height:350px}
+.legend{justify-content:center;flex-wrap:wrap;font-size:12px}
+.loaded{color:var(--blue)}.planned{color:var(--cyan)}.free{color:#abbfd5}
+.totals{border-top:1px solid var(--edge);margin-top:16px;padding-top:14px;font-size:16px}
+button{color:inherit;background:transparent;font:inherit;width:100%;cursor:pointer;text-align:left;border:1px solid transparent;border-radius:9px;padding:8px 10px;margin-top:6px}
+button:hover,.card{background:#182131}
+button[aria-pressed=true]{border-color:#408bff;background:#152845}
+.good{color:#55e2b9;background:#12352f}
+.bad{color:#ff9999;background:#42242e}
+.gauge{display:grid;grid-template-columns:52px 1fr 54px;font-size:12px;color:#c5d3e6;margin-top:4px;font-variant-numeric:tabular-nums}
+.gauge{text-align:left}
+i,em{height:6px;background:#293950;border-radius:8px;display:block}
+em{background:var(--blue)}.volume em{background:var(--cyan)}
+.schedule{overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap;margin-top:10px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--edge)}
+th{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+code,td:nth-child(2){font-family:"JetBrains Mono",monospace;color:#96caff}
+.card{margin-top:14px;padding:14px;border:1px solid #2c394d;border-radius:9px;overflow-wrap:anywhere}
+.card p{line-height:1.8}
+footer{padding:22px 0 8px;flex-wrap:wrap}
+@media(max-width:1150px){
+aside{position:static;width:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 3vw}
+aside strong,nav a{margin:0}nav{display:flex}aside small{display:none}main{margin:0}
+.board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+.split{grid-template-columns:100%}.metrics{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+aside{display:block}nav{margin-top:8px}nav a{font-size:12px;gap:6px}
+header{height:auto;flex-wrap:wrap;padding:12px 0}
+.board{grid-template-columns:100%}.metrics section,section{padding:12px}
+.metrics,.split{gap:9px}.totals{font-size:13px}
+}
+</style>
+<body class="dashboard">
+<aside><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="36" height="36" fill="#438aff">
+<path d="M2 12 20 2l19 10-18 10z"/><path fill="#22d3ee" d="m2 17 19 10 18-10v7L21 34 2 24z"/><path d="M2 29 21 39l18-10v4L21 43 2 33z"/>
+</svg>
+ LOADFLOW</strong>
+<nav><a href="dashboard_expeditions.html" class="dashboard"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>Tableau de bord</a>
+<a href="flux_expeditions.html" class="flow"><svg viewBox="0 0 20 20"><path d="M2 3h6v14H2zM12 3h6v8h-6z"/></svg>Flux d’expédition</a></nav>
+<small>Smart Logistics. Perfect Loading.</small></aside>
+<main><header><span>Exploitation &nbsp; / &nbsp; <b>Tableau de bord</b></span><span class="demo">Données fictives · Heure simulée 14:00</span></header>
+<h1>Tableau de bord</h1>
+<section class="metrics"><section><small>Charge moyenne</small><strong>69 %</strong></section><section><small>Camions en alerte</small><strong>2</strong></section><section><small>Palettes prêtes</small><strong>4</strong></section><section><small>Départs imminents</small><strong>2</strong></section></section>
+<div class="split"><section><article data-trip="0" ><div class="line"><h2>Plan de chargement</h2><code>TR-104</code></div><svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan de chargement">
+<defs>
+ <pattern id="grid0" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#283950" stroke-width=".7"/></pattern>
+ <g id="wheel0" transform="skewY(-16)">
+  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
+  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+ </g>
+ <g id="slot0" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
+ </g><g id="box0" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
+ <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
+ <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
+ <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
+ <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ </g>
+</defs>
+<rect width="620" height="300" fill="url(#grid0)" opacity=".55"/>
+<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
+<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
+<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
+<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
+<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
+<use href="#wheel0" x="202" y="249"/><use href="#wheel0" x="250" y="235"/><use href="#wheel0" x="510" y="159"/>
+<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
+<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
+<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
+<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
+<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
+<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
+<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+<g class="loaded"><title>Chargée · PL-001 · 810 kg · Pose 1 · Livraison 3</title><use href="#box0" x="287" y="120"/></g><g class="loaded"><title>Chargée · PL-002 · 900 kg · Pose 2 · Livraison 3</title><use href="#box0" x="322" y="139"/></g><g class="loaded"><title>Chargée · PL-003 · 720 kg · Pose 3 · Livraison 3</title><use href="#box0" x="357" y="158"/></g><g class="loaded"><title>Chargée · PL-004 · 860 kg · Pose 4 · Livraison 2</title><use href="#box0" x="208" y="143"/></g><g class="loaded"><title>Chargée · PL-005 · 780 kg · Pose 5 · Livraison 2</title><use href="#box0" x="243" y="162"/></g><g class="loaded"><title>Chargée · PL-006 · 930 kg · Pose 6 · Livraison 2</title><use href="#box0" x="278" y="181"/></g><g class="planned"><title>Prévue · PL-007 · 800 kg · Pose 7 · Livraison 1</title><use href="#box0" x="129" y="166"/></g><g class="planned"><title>Prévue · PL-008 · 600 kg · Pose 8 · Livraison 1</title><use href="#box0" x="164" y="185"/></g><g class="free"><title>Libre</title><use href="#slot0" x="199" y="204"/></g><g class="free"><title>Libre</title><use href="#slot0" x="50" y="189"/></g><g class="free"><title>Libre</title><use href="#slot0" x="85" y="208"/></g><g class="free"><title>Libre</title><use href="#slot0" x="120" y="227"/></g>
+</svg>
+<div class="line legend"><span class="loaded">● Chargée</span><span class="planned">● Prévue</span><span class="free">● Libre</span></div><div class="line totals"><b>6400 kg</b><b>24,0 m³</b><b>8 palettes</b></div></article><article data-trip="1" hidden><div class="line"><h2>Plan de chargement</h2><code>TR-208</code></div><svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan de chargement">
+<defs>
+ <pattern id="grid1" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#283950" stroke-width=".7"/></pattern>
+ <g id="wheel1" transform="skewY(-16)">
+  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
+  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+ </g>
+ <g id="slot1" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
+ </g><g id="box1" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
+ <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
+ <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
+ <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
+ <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ </g>
+</defs>
+<rect width="620" height="300" fill="url(#grid1)" opacity=".55"/>
+<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
+<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
+<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
+<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
+<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
+<use href="#wheel1" x="202" y="249"/><use href="#wheel1" x="250" y="235"/><use href="#wheel1" x="510" y="159"/>
+<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
+<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
+<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
+<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
+<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
+<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
+<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+<g class="planned"><title>Prévue · PL-009 · 960 kg · Pose 1 · Livraison 2</title><use href="#box1" x="287" y="120"/></g><g class="planned"><title>Prévue · PL-010 · 1150 kg · Pose 2 · Livraison 1</title><use href="#box1" x="322" y="139"/></g><g class="planned"><title>Prévue · PL-011 · 980 kg · Pose 3 · Livraison 1</title><use href="#box1" x="357" y="158"/></g><g class="free"><title>Libre</title><use href="#slot1" x="208" y="143"/></g><g class="free"><title>Libre</title><use href="#slot1" x="243" y="162"/></g><g class="free"><title>Libre</title><use href="#slot1" x="278" y="181"/></g><g class="free"><title>Libre</title><use href="#slot1" x="129" y="166"/></g><g class="free"><title>Libre</title><use href="#slot1" x="164" y="185"/></g><g class="free"><title>Libre</title><use href="#slot1" x="199" y="204"/></g><g class="free"><title>Libre</title><use href="#slot1" x="50" y="189"/></g><g class="free"><title>Libre</title><use href="#slot1" x="85" y="208"/></g><g class="free"><title>Libre</title><use href="#slot1" x="120" y="227"/></g>
+</svg>
+<div class="line legend"><span class="loaded">● Chargée</span><span class="planned">● Prévue</span><span class="free">● Libre</span></div><div class="line totals"><b>3090 kg</b><b>12 m³</b><b>3 palettes</b></div></article><article data-trip="2" hidden><div class="line"><h2>Plan de chargement</h2><code>TR-315</code></div><svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan de chargement">
+<defs>
+ <pattern id="grid2" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#283950" stroke-width=".7"/></pattern>
+ <g id="wheel2" transform="skewY(-16)">
+  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
+  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+ </g>
+ <g id="slot2" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
+ </g><g id="box2" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
+ <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
+ <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
+ <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
+ <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ </g>
+</defs>
+<rect width="620" height="300" fill="url(#grid2)" opacity=".55"/>
+<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
+<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
+<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
+<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
+<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
+<use href="#wheel2" x="202" y="249"/><use href="#wheel2" x="250" y="235"/><use href="#wheel2" x="510" y="159"/>
+<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
+<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
+<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
+<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
+<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
+<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
+<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+<g class="planned"><title>Prévue · PL-012 · 1000 kg · Pose 1 · Livraison 1</title><use href="#box2" x="287" y="120"/></g><g class="planned"><title>Prévue · PL-013 · 950 kg · Pose 2 · Livraison 2</title><use href="#box2" x="322" y="139"/></g><g class="planned"><title>Prévue · PL-014 · 850 kg · Pose 3 · Livraison 1</title><use href="#box2" x="357" y="158"/></g><g class="free"><title>Libre</title><use href="#slot2" x="208" y="143"/></g><g class="free"><title>Libre</title><use href="#slot2" x="243" y="162"/></g><g class="free"><title>Libre</title><use href="#slot2" x="278" y="181"/></g><g class="free"><title>Libre</title><use href="#slot2" x="129" y="166"/></g><g class="free"><title>Libre</title><use href="#slot2" x="164" y="185"/></g><g class="free"><title>Libre</title><use href="#slot2" x="199" y="204"/></g><g class="free"><title>Libre</title><use href="#slot2" x="50" y="189"/></g><g class="free"><title>Libre</title><use href="#slot2" x="85" y="208"/></g><g class="free"><title>Libre</title><use href="#slot2" x="120" y="227"/></g>
+</svg>
+<div class="line legend"><span class="loaded">● Chargée</span><span class="planned">● Prévue</span><span class="free">● Libre</span></div><div class="line totals"><b>2800 kg</b><b>9 m³</b><b>3 palettes</b></div></article><article data-trip="3" hidden><div class="line"><h2>Plan de chargement</h2><code>TR-412</code></div><svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan de chargement">
+<defs>
+ <pattern id="grid3" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#283950" stroke-width=".7"/></pattern>
+ <g id="wheel3" transform="skewY(-16)">
+  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
+  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+ </g>
+ <g id="slot3" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
+ </g><g id="box3" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
+ <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
+ <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
+ <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
+ <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ </g>
+</defs>
+<rect width="620" height="300" fill="url(#grid3)" opacity=".55"/>
+<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
+<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
+<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
+<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
+<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
+<use href="#wheel3" x="202" y="249"/><use href="#wheel3" x="250" y="235"/><use href="#wheel3" x="510" y="159"/>
+<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
+<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
+<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
+<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
+<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
+<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
+<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+<g class="planned"><title>Prévue · PL-015 · 870 kg · Pose 1 · Livraison 2</title><use href="#box3" x="287" y="120"/></g><g class="planned"><title>Prévue · PL-016 · 870 kg · Pose 2 · Livraison 1</title><use href="#box3" x="322" y="139"/></g><g class="free"><title>Libre</title><use href="#slot3" x="357" y="158"/></g><g class="free"><title>Libre</title><use href="#slot3" x="208" y="143"/></g><g class="free"><title>Libre</title><use href="#slot3" x="243" y="162"/></g><g class="free"><title>Libre</title><use href="#slot3" x="278" y="181"/></g><g class="free"><title>Libre</title><use href="#slot3" x="129" y="166"/></g><g class="free"><title>Libre</title><use href="#slot3" x="164" y="185"/></g><g class="free"><title>Libre</title><use href="#slot3" x="199" y="204"/></g><g class="free"><title>Libre</title><use href="#slot3" x="50" y="189"/></g><g class="free"><title>Libre</title><use href="#slot3" x="85" y="208"/></g><g class="free"><title>Libre</title><use href="#slot3" x="120" y="227"/></g>
+</svg>
+<div class="line legend"><span class="loaded">● Chargée</span><span class="planned">● Prévue</span><span class="free">● Libre</span></div><div class="line totals"><b>1740 kg</b><b>8 m³</b><b>2 palettes</b></div></article></section><section><h2>Charge par camion</h2><small>Sélectionnez un camion pour examiner son chargement.</small><button data-trip="0" aria-pressed="true"><span class="line"><b>TR-104 · Lyon</b><span class="good">Conforme</span></span><span class="gauge weight">Poids<i><em style="width:80.00%"></em></i>80 %</span><span class="gauge volume">Volume<i><em style="width:75.00%"></em></i>75 %</span></button><button data-trip="1" aria-pressed="false"><span class="line"><b>TR-208 · Dijon</b><span class="bad">Surcharge</span></span><span class="gauge weight">Poids<i><em style="width:100.00%"></em></i>103 %</span><span class="gauge volume">Volume<i><em style="width:75.00%"></em></i>75 %</span></button><button data-trip="2" aria-pressed="false"><span class="line"><b>TR-315 · Annecy</b><span class="bad">Séquence incorrecte</span></span><span class="gauge weight">Poids<i><em style="width:35.00%"></em></i>35 %</span><span class="gauge volume">Volume<i><em style="width:28.12%"></em></i>28,1 %</span></button><button data-trip="3" aria-pressed="false"><span class="line"><b>TR-412 · Grenoble</b><span class="good">Conforme</span></span><span class="gauge weight">Poids<i><em style="width:58.00%"></em></i>58 %</span><span class="gauge volume">Volume<i><em style="width:50.00%"></em></i>50 %</span></button></section></div><section class="schedule"><h2>Prochains départs</h2><table><thead><tr><th>Départ</th><th>Camion</th><th>Destination</th><th>Quai</th><th>palettes</th><th>Contrôle</th></tr></thead><tbody><tr><td>14:15</td><td>TR-104</td><td>Lyon</td><td>Q04</td><td>8</td><td><span class="good">Conforme</span></td></tr><tr><td>14:35</td><td>TR-208</td><td>Dijon</td><td>Q02</td><td>3</td><td><span class="bad">Surcharge</span></td></tr><tr><td>15:10</td><td>TR-315</td><td>Annecy</td><td>Q06</td><td>3</td><td><span class="bad">Séquence incorrecte</span></td></tr><tr><td>16:00</td><td>TR-412</td><td>Grenoble</td><td>Q01</td><td>2</td><td><span class="good">Conforme</span></td></tr></tbody></table></section>
+<footer><span>Source · data/expeditions_camions.csv</span><span>Généré le 15/12/2026 · 09:29 +0100</span></footer>
+<small>Simulation pédagogique · Schéma indicatif, sans validation de sécurité.</small></main><script>const buttons = document.querySelectorAll('button[data-trip]');
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    for (const other of buttons) {
+      other.setAttribute('aria-pressed', other === button);
+    }
+    for (const panel of document.querySelectorAll('article[data-trip]')) {
+      panel.hidden = panel.dataset.trip !== button.dataset.trip;
+    }
+  });
+}
+</script></body></html>

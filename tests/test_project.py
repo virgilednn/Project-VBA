@@ -1,0 +1,106 @@
+"""Contrôles du contrat, des calculs et des deux sorties."""
+
+import ast
+import json
+import unittest
+from decimal import Decimal
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from loadflow.__main__ import generate
+from loadflow.domain import Trip, positive, read_rows, stage, summary
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ProjectTests(unittest.TestCase):
+    def setUp(self):
+        """Recharge chaque scénario sans modifier le jeu de référence."""
+        self.cfg = json.loads((ROOT / "config.json").read_text())
+        self.csv = ROOT / self.cfg["paths"]["input"]
+        self.rows = read_rows(self.csv, self.cfg)
+        self.trips = [
+            Trip.evaluate(k, self.rows, self.cfg) for k in self.cfg["trips"]
+        ]
+
+    def test_demo(self):
+        """Compare à des calculs manuels sur les quatre départs."""
+        self.assertEqual(len(self.rows), 17)
+        self.assertEqual([t.kg for t in self.trips], [6400, 3090, 2800, 1740])
+        self.assertEqual([t.m3 for t in self.trips], [24, 12, 9, 8])
+        self.assertEqual(
+            summary(self.trips, self.cfg),
+            dict(average="69 %", issues=2, ready=4, soon=2),
+        )
+        self.assertEqual(
+            [t.issues for t in self.trips], [[], ["heavy"], ["order"], []]
+        )
+
+    def test_limits(self):
+        """Vérifie égalité, surcharge simultanée et seuil réglable."""
+        limits = self.cfg["types"]["Porteur"]
+        for kg, m3, issues in [
+            (6400, 24, ["near"]),
+            (6399, 23, ["heavy", "large"]),
+        ]:
+            limits.update(kg=kg, m3=m3)
+            t = Trip.evaluate("TR-104", self.rows, self.cfg)
+            self.assertEqual(t.issues, issues)
+        self.cfg["warning"] = 0.58
+        t = Trip.evaluate("TR-412", self.rows, self.cfg)
+        self.assertEqual(t.issues, ["near"])
+
+    def test_flow(self):
+        """Vérifie les quatre états et la priorité de l'alerte."""
+        groups = [
+            stage(p, next((t for t in self.trips if t.code == p.truck), None))
+            for p in self.rows
+        ]
+        self.assertEqual(
+            [
+                groups.count(k)
+                for k in ("waiting", "assigned", "loading", "alert")
+            ],
+            [1, 4, 6, 6],
+        )
+
+    def test_input(self):
+        """Contrôle les mesures et empêche le double comptage."""
+        self.assertEqual(positive("1,2"), Decimal("1.2"))
+        for x in ("NaN", "-2", "0", "Infinity"):
+            self.assertRaises(ValueError, positive, x)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.csv"
+            for change in ("PL-001", "PL-002"):
+                data = self.csv.read_text().replace("PL-002", change)
+                if change == "PL-002":
+                    data = data.replace("TR-104", "X")
+                path.write_text(data)
+                self.assertRaises(ValueError, read_rows, path, self.cfg)
+
+    def test_pages(self):
+        """Vérifie navigation, données, absence de dépendances distantes."""
+        with TemporaryDirectory() as folder:
+            paths = self.cfg["paths"]
+            paths["output"] = folder
+            generate(ROOT, self.cfg)
+            for key in ("flow", "dashboard"):
+                html = (Path(folder) / paths[key]).read_text()
+                for target in ("flow", "dashboard"):
+                    self.assertIn(f'href="{paths[target]}"', html)
+                self.assertIn(paths["input"], html)
+                self.assertIn("69 %", html)
+                self.assertNotIn("https://", html)
+                self.assertNotIn("$boxes", html)
+            self.assertEqual(html.count("<article data-trip="), 4)
+
+    def test_style(self):
+        """Contrôle la limite de lignes et les commentaires Python."""
+        for folder in ("loadflow", "tests"):
+            for path in (ROOT / folder).glob("*.py"):
+                for node in ast.walk(ast.parse(path.read_text())):
+                    if isinstance(node, ast.FunctionDef):
+                        self.assertTrue(ast.get_docstring(node), node.name)
+                        self.assertLessEqual(
+                            node.end_lineno - node.lineno + 1, 25, node.name
+                        )

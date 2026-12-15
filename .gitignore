@@ -1,0 +1,15 @@
+.DS_Store
+Sujet_*.docx
+~$*
+.env*
+*.pem
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+build/
+*.log
+private/

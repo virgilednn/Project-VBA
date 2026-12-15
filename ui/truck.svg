@@ -1,0 +1,37 @@
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="$preview">
+<defs>
+ <pattern id="grid$i" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#283950" stroke-width=".7"/></pattern>
+ <g id="wheel$i" transform="skewY(-16)">
+  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
+  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+ </g>
+ <g id="slot$i" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
+ </g><g id="box$i" stroke="#0d2038" stroke-linejoin="round">
+ <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
+ <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
+ <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
+ <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
+ <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
+ <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
+ <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ </g>
+</defs>
+<rect width="620" height="300" fill="url(#grid$i)" opacity=".55"/>
+<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
+<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
+<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
+<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
+<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
+<use href="#wheel$i" x="202" y="249"/><use href="#wheel$i" x="250" y="235"/><use href="#wheel$i" x="510" y="159"/>
+<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
+<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
+<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
+<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
+<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
+<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
+<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+$boxes
+</svg>
