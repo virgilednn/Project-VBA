@@ -4,7 +4,7 @@ Une ligne par palette. UTF-8 avec ou sans BOM, séparateur point-virgule, premi�
 
 | Champ CSV | Domaine | Exemple |
 |---|---|---|
-| id | texte unique et non vide | PL-001 |
+| id | identifiant ASCII unique sans distinction de casse | PL-001 |
 | truck | clé de trips ou vide au quai | TR-104 |
 | kg | décimal positif, point ou virgule | 810 |
 | m3 | décimal positif | 3.1 |
@@ -36,11 +36,14 @@ class Trip {
   +Decimal volume
   +list issues
   +bool soon
+  +tuple missing
   +evaluate(code, rows, cfg) Trip$
 }
 class Renderer {
+  +dict cfg
   +dict labels
   +dict assets
+  +list trips
   +dashboard() str
   +flow(rows) str
   +scene(i,t) str
@@ -51,4 +54,4 @@ Renderer "1" --> "1..*" Trip : trips
 Renderer ..> Palette : cartes
 ```
 
-Ébauche à compléter et à contrôler selon UML 2.x après stabilisation des classes au TP3.
+Le diagramme présente les objets de la chaîne Python et leurs relations. `Trip.evaluate` sélectionne et trie les affectations, calcule les taux, puis contrôle la capacité, la séquence et, si un manifeste est fourni, les palettes attendues. `Renderer` utilise ces résultats pour produire les deux pages à partir des mêmes objets.

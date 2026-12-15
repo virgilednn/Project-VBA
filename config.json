@@ -1,33 +1,168 @@
 {
   "paths": {
-    "input":"data/expeditions_camions.csv", "output":"web_output",
-    "dashboard":"dashboard_expeditions.html", "flow":"flux_expeditions.html",
-    "layout":"ui/layout.html", "style":"ui/style.css", "logo":"ui/logo.svg",
-    "script":"ui/view.js", "truck":"ui/truck.svg"
+    "input": "data/expeditions_camions.csv",
+    "output": "web_output",
+    "dashboard": "dashboard_expeditions.html",
+    "flow": "flux_expeditions.html",
+    "layout": "ui/layout.html",
+    "style": "ui/style.css",
+    "logo": "ui/logo.svg",
+    "script": "ui/view.js",
+    "truck": "ui/truck.svg",
+    "workbook": "data/LOADFLOW.xlsm"
   },
-  "separator":";", "clock":"14:00", "window_min":45, "warning":0.9,
-  "reverse_delivery":true,
-  "types":{"Porteur":{"kg":8000,"m3":32},"Fourgon":{"kg":3000,"m3":16}},
-  "trips":{
-    "TR-104":["Porteur","Lyon","14:15","Q04"],
-    "TR-208":["Fourgon","Dijon","14:35","Q02"],
-    "TR-315":["Porteur","Annecy","15:10","Q06"],
-    "TR-412":["Fourgon","Grenoble","16:00","Q01"]
+  "separator": ";",
+  "clock": "14:00",
+  "window_min": 45,
+  "warning": 0.9,
+  "reverse_delivery": true,
+  "expected_pallets": {},
+  "types": {
+    "Porteur": {
+      "kg": 8000,
+      "m3": 32
+    },
+    "Fourgon": {
+      "kg": 3000,
+      "m3": 16
+    }
   },
-  "labels":{
-    "brand":"LOADFLOW","tagline":"Smart Logistics. Perfect Loading.",
-    "dashboard":"Tableau de bord","flow":"Flux d’expédition",
-    "demo":"Données fictives","time":"Heure simulée","generated":"Généré le",
-    "source":"Source","operations":"Exploitation","next":"Prochains départs",
-    "preview":"Plan de chargement","chart":"Charge par camion",
-    "average":"Charge moyenne","issues":"Camions en alerte","ready":"Palettes prêtes","soon":"Départs imminents",
-    "weight":"Poids","volume":"Volume","count":"palettes","unit":"kg","cube":"m³",
-    "ok":"Conforme","near":"Seuil atteint","heavy":"Surcharge","large":"Excès de volume","order":"Séquence incorrecte",
-    "truck":"Camion","destination":"Destination","dock":"Quai","departure":"Départ","status":"Contrôle","rank":"Pose","stop":"Livraison",
-    "waiting":"En attente","assigned":"Affectées","loading":"En chargement","alert":"À contrôler",
-    "free":"Libre","loaded":"Chargée","planned":"Prévue","empty":"Aucune palette",
-    "note":"Simulation pédagogique · Schéma indicatif, sans validation de sécurité.",
-    "inspect":"Sélectionnez un camion pour examiner son chargement.",
-    "invalid":"Données ou paramètres invalides","missing":"Non affectée","minutes":"min"
+  "trips": {
+    "TR-104": [
+      "Porteur",
+      "Lyon",
+      "14:15",
+      "Q04"
+    ],
+    "TR-208": [
+      "Fourgon",
+      "Dijon",
+      "14:35",
+      "Q02"
+    ],
+    "TR-315": [
+      "Porteur",
+      "Annecy",
+      "15:10",
+      "Q06"
+    ],
+    "TR-412": [
+      "Fourgon",
+      "Grenoble",
+      "16:00",
+      "Q01"
+    ]
+  },
+  "labels": {
+    "brand": "LOADFLOW",
+    "tagline": "Smart Logistics. Perfect Loading.",
+    "dashboard": "Tableau de bord",
+    "flow": "Flux d’expédition",
+    "demo": "Données fictives",
+    "time": "Heure simulée",
+    "generated": "Généré le",
+    "source": "Source",
+    "operations": "Exploitation",
+    "next": "Prochains départs",
+    "preview": "Plan de chargement",
+    "chart": "Charge par camion",
+    "average": "Charge moyenne",
+    "issues": "Camions en alerte",
+    "ready": "Palettes prêtes",
+    "soon": "Départs imminents",
+    "weight": "Poids",
+    "volume": "Volume",
+    "count": "palettes",
+    "unit": "kg",
+    "cube": "m³",
+    "ok": "Conforme",
+    "near": "Seuil atteint",
+    "heavy": "Surcharge",
+    "large": "Excès de volume",
+    "order": "Séquence incorrecte",
+    "absent": "Palettes manquantes au départ",
+    "truck": "Camion",
+    "destination": "Destination",
+    "dock": "Quai",
+    "departure": "Départ",
+    "status": "Contrôle",
+    "rank": "Pose",
+    "stop": "Livraison",
+    "waiting": "En attente",
+    "assigned": "Affectées",
+    "loading": "En chargement",
+    "alert": "À contrôler",
+    "free": "Libre",
+    "loaded": "Chargée",
+    "planned": "Prévue",
+    "empty": "Aucune palette",
+    "note": "Simulation pédagogique · Schéma indicatif, sans validation de sécurité.",
+    "inspect": "Sélectionnez un camion pour examiner son chargement.",
+    "invalid": "Données ou paramètres invalides",
+    "missing": "Non affectée",
+    "expected_not_loaded": "Palettes attendues non chargées",
+    "minutes": "min",
+    "dashboard_intro": "Suivez les départs et vérifiez les chargements avant la mise à quai.",
+    "flow_intro": "Retrouvez une palette et suivez son avancement jusqu’au chargement.",
+    "operation_clock": "Horloge d’exploitation",
+    "average_hint": "Taux massique moyen",
+    "issues_hint": "Tournées à vérifier",
+    "ready_hint": "Affectées, en attente de chargement",
+    "soon_hint": "Fenêtre de départ",
+    "controls_title": "Contrôles prioritaires",
+    "controls_hint": "Tri par gravité, puis par heure de départ.",
+    "priority": "Priorité",
+    "priority_1": "Critique",
+    "priority_2": "À corriger",
+    "priority_3": "Vigilance",
+    "priority_4": "Conforme",
+    "action": "Action recommandée",
+    "action_capacity": "Réaffecter des palettes ou choisir un camion de plus grande capacité.",
+    "action_order": "Corriger les rangs de pose et vérifier l’ordre des arrêts.",
+    "action_absent": "Localiser les palettes attendues et vérifier leur chargement.",
+    "action_near": "Vérifier la capacité restante avant toute nouvelle affectation.",
+    "action_ok": "Poursuivre la préparation.",
+    "mass_remaining": "Poids restant",
+    "volume_remaining": "Volume restant",
+    "loading_units": "Palettes affectées",
+    "isometric": "Isométrie",
+    "top_view": "Vue de dessus",
+    "views": "Vues du plan",
+    "cab": "Cabine",
+    "door": "Porte",
+    "select_palette": "Inspecter une palette",
+    "search": "Rechercher",
+    "search_placeholder": "ID palette, camion ou destination",
+    "truck_filter": "Camion",
+    "all_trucks": "Tous les camions",
+    "stage_filter": "Étape",
+    "all_stages": "Toutes les étapes",
+    "reset": "Réinitialiser",
+    "no_results": "Aucune palette ne correspond à ces filtres.",
+    "skip_to_content": "Aller au contenu"
+  },
+  "priority_order": [
+    [
+      "heavy",
+      "large",
+      "absent"
+    ],
+    [
+      "order"
+    ],
+    [
+      "near"
+    ],
+    [
+      "ok"
+    ]
+  ],
+  "actions": {
+    "heavy": "action_capacity",
+    "large": "action_capacity",
+    "order": "action_order",
+    "absent": "action_absent",
+    "near": "action_near",
+    "ok": "action_ok"
   }
 }

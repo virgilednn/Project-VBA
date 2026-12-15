@@ -1,8 +1,8 @@
-# Document de choix • version de cadrage
+# Document de choix • version 1
 
 | Décision | Motif et compromis | Réexamen |
 |---|---|---|
-| Excel .xlsm et deux formulaires | Exigence, feuilles faciles à examiner, classeur binaire difficile à comparer. Exporter aussi les sources | Poste Excel de TP2 |
+| Excel .xlsm et deux formulaires | Exigence, feuilles faciles à examiner, classeur binaire difficile à comparer. Exporter aussi les sources | Recette sur les postes Excel cibles |
 | CSV UTF-8 et JSON | Table plate lisible dans Excel, JSON adapté aux limites imbriquées. Un JSON d'échange demanderait un sérialiseur VBA | Plusieurs tournées par palette |
 | Python standard, dataclasses et Decimal | Classes visibles à l'oral, décimales fiables sans installation. Tri par pose simple à tester | Volumes importants ou contraintes combinées |
 | Templates, CSS, JS local et SVG | Deux fichiers transportables sans serveur. React, TypeScript, Vite et bibliothèques de composants ajouteraient compilation et dépendances pour un sélecteur | Édition interactive après TP4 |
@@ -11,3 +11,5 @@
 | Ruff, unittest et Node | Style automatisé, cas métier isolés et JS testable sans paquet. Contrôle réel navigateur distinct | Poste de recette |
 
 Le choix d'une horloge fixe rend les exemples reproductibles. Remplacer par une date de service avant le suivi multi-jours. Consigner après validation TP1 les éventuelles divergences client et traduire chaque changement en test.
+
+Les deux lanceurs partagent le même point d’entrée Python. Le CSV constitue l’échange de référence de la soutenance. La lecture directe du XLSM permet de vérifier les cellules enregistrées lors d’un diagnostic. Le dossier HTML est diffusable sous forme de deux fichiers autonomes.

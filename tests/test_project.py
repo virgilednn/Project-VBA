@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class ProjectTests(unittest.TestCase):
     def setUp(self):
         """Recharge chaque scénario sans modifier le jeu de référence."""
-        self.cfg = json.loads((ROOT / "config.json").read_text())
+        with (ROOT / "config.json").open(encoding="utf-8") as file:
+            self.cfg = json.load(file)
         self.csv = ROOT / self.cfg["paths"]["input"]
         self.rows = read_rows(self.csv, self.cfg)
         self.trips = [
@@ -71,11 +72,12 @@ class ProjectTests(unittest.TestCase):
             self.assertRaises(ValueError, positive, x)
         with TemporaryDirectory() as folder:
             path = Path(folder) / "test.csv"
+            original = self.csv.read_text(encoding="utf-8")
             for change in ("PL-001", "PL-002"):
-                data = self.csv.read_text().replace("PL-002", change)
+                data = original.replace("PL-002", change)
                 if change == "PL-002":
                     data = data.replace("TR-104", "X")
-                path.write_text(data)
+                path.write_text(data, encoding="utf-8")
                 self.assertRaises(ValueError, read_rows, path, self.cfg)
 
     def test_pages(self):
@@ -85,7 +87,7 @@ class ProjectTests(unittest.TestCase):
             paths["output"] = folder
             generate(ROOT, self.cfg)
             for key in ("flow", "dashboard"):
-                html = (Path(folder) / paths[key]).read_text()
+                html = (Path(folder) / paths[key]).read_text(encoding="utf-8")
                 for target in ("flow", "dashboard"):
                     self.assertIn(f'href="{paths[target]}"', html)
                 self.assertIn(paths["input"], html)
@@ -94,11 +96,32 @@ class ProjectTests(unittest.TestCase):
                 self.assertNotIn("$boxes", html)
             self.assertEqual(html.count("<article data-trip="), 4)
 
+    def test_export_regenerates_both_views(self):
+        """Vérifie une surcharge puis sa disparition après correction."""
+        source = self.csv.read_text(encoding="utf-8")
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            paths = self.cfg["paths"]
+            paths.update(input=str(path), output=folder, flow="flux #1.html")
+            for weight, overloaded in ((980, True), (800, False)):
+                edited = source.replace(
+                    "PL-011;TR-208;980;", f"PL-011;TR-208;{weight};"
+                )
+                path.write_bytes(edited.replace("\n", "\r\n").encode("ascii"))
+                generate(ROOT, self.cfg)
+                for key in ("flow", "dashboard"):
+                    html = (Path(folder) / paths[key]).read_text("utf-8")
+                    badge = '<span class="badge bad">Surcharge</span>'
+                    self.assertEqual(badge in html, overloaded)
+                    self.assertIn('href="flux%20%231.html"', html)
+                    self.assertIn("export.csv", html)
+
     def test_style(self):
         """Contrôle la limite de lignes et les commentaires Python."""
         for folder in ("loadflow", "tests"):
             for path in (ROOT / folder).glob("*.py"):
-                for node in ast.walk(ast.parse(path.read_text())):
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+                for node in ast.walk(tree):
                     if isinstance(node, ast.FunctionDef):
                         self.assertTrue(ast.get_docstring(node), node.name)
                         self.assertLessEqual(

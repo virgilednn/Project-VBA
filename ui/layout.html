@@ -1,14 +1,55 @@
 <!doctype html>
-<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$brand · $title</title><style>$css</style>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d14">
+  <title>$brand · $title</title>
+  <style>$css</style>
+</head>
 <body class="$page">
-<aside><strong>$logo $brand</strong>
-<nav><a href="$dashboard_url" class="dashboard"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>$dashboard</a>
-<a href="$flow_url" class="flow"><svg viewBox="0 0 20 20"><path d="M2 3h6v14H2zM12 3h6v8h-6z"/></svg>$flow</a></nav>
-<small>$tagline</small></aside>
-<main><header><span>$operations &nbsp; / &nbsp; <b>$title</b></span><span class="demo">$demo · $time $clock</span></header>
-<h1>$title</h1>
-<section class="metrics">$metrics</section>
-$content
-<footer><span>$source · $source_file</span><span>$generated $stamp</span></footer>
-<small>$note</small></main><script>$js</script></body></html>
+  <a class="skip-link" href="#content">$skip_to_content</a>
+  <aside class="sidebar">
+    <a class="brand" href="$dashboard_url">
+      $logo<span><strong>$brand</strong><small>$tagline</small></span>
+    </a>
+    <nav aria-label="$operations">
+      <a href="$dashboard_url" $dashboard_current>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        $dashboard
+      </a>
+      <a href="$flow_url" $flow_current>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16M5 8h2m4 0h2m4 0h2m-14 4h2m4 0h2"/></svg>
+        $flow
+      </a>
+    </nav>
+    <div class="sidebar-clock">
+      <small>$operation_clock</small>
+      <strong><time datetime="$clock">$clock</time></strong>
+      <small>$time</small>
+    </div>
+  </aside>
+  <main id="content" tabindex="-1">
+    <header class="topbar">
+      <div>$operations <span aria-hidden="true">/</span> <b>$title</b></div>
+      <div class="topbar-status">
+        <time class="mobile-clock" datetime="$clock" aria-label="$time $clock">$clock</time>
+        <div class="demo"><i aria-hidden="true"></i>$demo</div>
+      </div>
+    </header>
+    <div class="page-body">
+      <div class="intro">
+        <h1>$title</h1>
+        <p>$intro</p>
+      </div>
+      <div class="metrics">$metrics</div>
+      $content
+      <footer>
+        <span>$source <code>$source_file</code></span>
+        <span>$generated $stamp</span>
+      </footer>
+    </div>
+  </main>
+  <script>$js</script>
+</body>
+</html>
