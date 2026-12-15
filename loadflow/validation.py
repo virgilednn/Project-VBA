@@ -5,6 +5,110 @@ from pathlib import PureWindowsPath
 
 from .domain import ISSUE_KEYS, limits_for, minutes, positive
 
+OPTION_KEYS = (
+    "output",
+    "dashboard",
+    "flow",
+    "layout",
+    "style",
+    "logo",
+    "script",
+    "truck",
+    "scene_style",
+    "charts_style",
+    "scene_script",
+    "charts_script",
+    "theme_script",
+)
+
+UI_LABEL_KEYS = frozenset(
+    {
+        "brand",
+        "tagline",
+        "dashboard",
+        "flow",
+        "demo",
+        "time",
+        "generated",
+        "source",
+        "operations",
+        "skip_to_content",
+        "dashboard_intro",
+        "flow_intro",
+        "operation_clock",
+        "theme_dark",
+        "theme_light",
+        "view_3d",
+        "view_table",
+        "view_3d_hint",
+        "zoom",
+        "reset_view",
+        "overview_title",
+        "overview_hint",
+        "total_palettes",
+        "total_trucks",
+        "loaded_pallets",
+        "to_load_pallets",
+        "unassigned_pallets",
+        "departed_trucks",
+        "charts_title",
+        "charts_hint",
+        "stage_chart",
+        "truck_chart",
+        "builder_title",
+        "builder_hint",
+        "builder_object",
+        "builder_object_palettes",
+        "builder_object_trucks",
+        "builder_dimension",
+        "builder_measure",
+        "builder_chart",
+        "builder_filter",
+        "builder_name",
+        "builder_name_placeholder",
+        "builder_add",
+        "builder_reset",
+        "builder_remove",
+        "builder_empty",
+        "builder_gallery",
+        "builder_gallery_empty",
+        "builder_all",
+        "builder_auto_title",
+        "builder_added",
+        "builder_removed",
+        "chart_bar",
+        "chart_hbar",
+        "chart_donut",
+        "chart_line",
+        "dim_truck",
+        "dim_city",
+        "dim_stage",
+        "dim_load",
+        "dim_dock",
+        "dim_time",
+        "dim_type",
+        "dim_control",
+        "measure_count",
+        "measure_kg",
+        "measure_m3",
+        "measure_palettes",
+        "measure_loaded",
+        "fleet_title",
+        "fleet_hint",
+        "registry_title",
+        "registry_hint",
+        "palette",
+        "type",
+        "load",
+        "capacity",
+        "progress",
+        "slot_note",
+        "trip_pallets",
+        "no_palette",
+        "open_flow",
+    }
+)
+
 
 def mapping(cfg, key):
     """Exige un objet JSON non vide pour une section de configuration."""
@@ -75,17 +179,7 @@ def validate_fleet(cfg):
 def validate_paths(cfg, source_key):
     """Vérifie les chemins nécessaires et les noms des deux pages liées."""
     paths = mapping(cfg, "paths")
-    for key in (
-        source_key,
-        "output",
-        "dashboard",
-        "flow",
-        "layout",
-        "style",
-        "logo",
-        "script",
-        "truck",
-    ):
+    for key in (source_key, *OPTION_KEYS):
         if not valid_text(paths.get(key)) or "\0" in paths[key]:
             raise ValueError(f"chemin {key!r} absent ou invalide")
     names = [paths["dashboard"], paths["flow"]]
@@ -155,12 +249,22 @@ def priority_keys(cfg):
     return set(keys)
 
 
+def validate_ui_labels(labels):
+    """Exige les libellés des composants d'interface générés."""
+    missing = UI_LABEL_KEYS.difference(labels)
+    if missing:
+        raise ValueError(
+            f"libellés d'interface absents : {', '.join(sorted(missing))}"
+        )
+
+
 def validate_priorities(cfg):
     """Exige un niveau, un libellé et une action par état de contrôle."""
     keys = priority_keys(cfg)
     labels = mapping(cfg, "labels")
     if not all(map(valid_text, labels.values())):
         raise ValueError("chaque libellé de labels doit contenir du texte")
+    validate_ui_labels(labels)
     required = keys | {
         f"priority_{i}" for i in range(1, len(cfg["priority_order"]) + 1)
     }

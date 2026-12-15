@@ -1,0 +1,206 @@
+/* LOADFLOW — constructeur de graphiques personnalisés (100 % local, sans dépendance) */
+
+.custom-chart {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line, #dfe7f2);
+  border-radius: 14px;
+  background: var(--panel, #ffffff);
+  color: var(--text, #0f172a);
+}
+
+.chart-figure-body {
+  min-width: 0;
+}
+
+.chart-caption {
+  color: var(--text, #0f172a);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.chart-canvas {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.chart-canvas.chart-donut {
+  max-width: 280px;
+  margin-inline: auto;
+}
+
+.chart-axis {
+  stroke: var(--line, #dfe7f2);
+  stroke-width: 1.5;
+}
+
+.chart-track {
+  fill: none;
+  stroke: var(--line, #dfe7f2);
+}
+
+.chart-axis-text {
+  fill: var(--muted, #64748b);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+}
+
+.chart-value-text,
+.chart-bar-value {
+  fill: var(--text, #0f172a);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.c1 {
+  --chart-tone: var(--chart-1, #2563eb);
+  fill: var(--chart-1, #2563eb);
+  stroke: var(--chart-1, #2563eb);
+}
+.c2 {
+  --chart-tone: var(--chart-2, #0891b2);
+  fill: var(--chart-2, #0891b2);
+  stroke: var(--chart-2, #0891b2);
+}
+.c3 {
+  --chart-tone: var(--chart-3, #059669);
+  fill: var(--chart-3, #059669);
+  stroke: var(--chart-3, #059669);
+}
+.c4 {
+  --chart-tone: var(--chart-4, #b45309);
+  fill: var(--chart-4, #b45309);
+  stroke: var(--chart-4, #b45309);
+}
+.c5 {
+  --chart-tone: var(--chart-5, #dc2626);
+  fill: var(--chart-5, #dc2626);
+  stroke: var(--chart-5, #dc2626);
+}
+.c6 {
+  --chart-tone: var(--chart-6, #7c3aed);
+  fill: var(--chart-6, #7c3aed);
+  stroke: var(--chart-6, #7c3aed);
+}
+
+.chart-bar {
+  transition: opacity 0.15s ease;
+}
+.chart-bar:hover {
+  opacity: 0.82;
+}
+
+.chart-line,
+.chart-segment {
+  fill: none;
+}
+
+.chart-line {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  stroke: var(--panel, #ffffff);
+  stroke-width: 2;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chart-legend-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chart-swatch {
+  display: inline-block;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--chart-tone, var(--muted, #64748b));
+}
+
+.chart-legend-value {
+  color: var(--text, #0f172a);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border: 1px dashed var(--line, #dfe7f2);
+  border-radius: 12px;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  text-align: center;
+}
+
+.custom-chart-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chart-remove {
+  justify-self: end;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--line, #dfe7f2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.chart-remove:hover {
+  color: var(--text, #0f172a);
+  border-color: var(--line, #dfe7f2);
+  background: var(--surface, #f4f7fb);
+}
+
+.chart-remove:focus-visible {
+  outline: 2px solid var(--chart-1, #2563eb);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-bar,
+  .chart-remove {
+    transition: none;
+  }
+}

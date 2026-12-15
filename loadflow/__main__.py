@@ -27,7 +27,7 @@ def build_pages(base, cfg, rows):
     """Rend les deux pages avec un même lot et une même date."""
     trips = [Trip.evaluate(code, rows, cfg) for code in cfg["trips"]]
     trips.sort(key=lambda t: t.time)
-    renderer = Renderer(base, cfg, trips)
+    renderer = Renderer(base, cfg, trips, rows)
     stamp = datetime.now().astimezone().strftime("%d/%m/%Y · %H:%M %z")
     return {
         "dashboard": renderer.page("dashboard", renderer.dashboard(), stamp),
@@ -70,7 +70,19 @@ def replace_pages(files):
 
 def validate_destinations(base, source_key, output, paths):
     """Empêche la génération d’écraser une source ou un modèle."""
-    assets = (source_key, "layout", "style", "logo", "script", "truck")
+    assets = (
+        source_key,
+        "layout",
+        "style",
+        "logo",
+        "script",
+        "truck",
+        "scene_style",
+        "charts_style",
+        "scene_script",
+        "charts_script",
+        "theme_script",
+    )
     protected = {(base / paths[key]).resolve() for key in assets}
     for key in ("dashboard", "flow"):
         if (output / paths[key]).resolve() in protected:

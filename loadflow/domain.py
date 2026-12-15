@@ -251,7 +251,11 @@ def remaining(t, cfg):
 
 def summary(trips, cfg):
     """Distingue les palettes disponibles des affectations bloquées."""
-    average = sum(t.weight for t in trips) / len(trips)
+    average = (
+        sum((t.weight for t in trips), Decimal()) / len(trips)
+        if trips
+        else Decimal()
+    )
     return {
         "average": percent(average),
         "issues": sum(bool(t.issues) for t in trips),
@@ -260,6 +264,38 @@ def summary(trips, cfg):
         ),
         "soon": sum(t.soon for t in trips),
     }
+
+
+def overview(rows, trips, cfg):
+    """Compte les volumes de flotte et les palettes par état."""
+    clock = minutes(cfg["clock"])
+    return {
+        "palettes": len(rows),
+        "trucks": len(trips),
+        "loaded": sum(p.loaded for p in rows),
+        "to_load": sum(not p.loaded for p in rows),
+        "unassigned": sum(not p.truck for p in rows),
+        "departed": sum(minutes(t.time) <= clock for t in trips),
+        "active": sum(bool(t.rows) for t in trips),
+    }
+
+
+def stage_counts(rows, trips):
+    """Répartit les palettes selon les quatre étapes du flux."""
+    lookup = {t.code: t for t in trips}
+    counts = {key: 0 for key in ("waiting", "assigned", "loading", "alert")}
+    for p in rows:
+        counts[stage(p, lookup.get(p.truck))] += 1
+    return counts
+
+
+def truck_counts(rows, trips):
+    """Compte les palettes par tournée puis celles sans affectation."""
+    counts = [(t.code, sum(p.truck == t.code for p in rows)) for t in trips]
+    spare = sum(not p.truck for p in rows)
+    if spare:
+        counts.append(("", spare))
+    return counts
 
 
 def percent(ratio):

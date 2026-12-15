@@ -39,6 +39,8 @@ for (const panel of tripPanels) {
   const slots = panel.querySelectorAll('button[data-palette]');
   const details = panel.querySelectorAll('[data-palette-detail]');
   const shapes = panel.querySelectorAll('[data-scene-palette]');
+  const shapes3d = panel.querySelectorAll('[data-3d-palette]');
+  const tableRows = panel.querySelectorAll('[data-table-palette]');
 
   for (const button of viewButtons) {
     button.addEventListener('click', () => {
@@ -60,6 +62,12 @@ for (const panel of tripPanels) {
       for (const shape of shapes) {
         shape.setAttribute('aria-pressed', shape.dataset.scenePalette === picker.value);
       }
+      for (const data3d of shapes3d) {
+        data3d.setAttribute('aria-pressed', data3d.dataset['3dPalette'] === picker.value);
+      }
+      for (const row of tableRows) {
+        row.setAttribute('aria-pressed', row.dataset.tablePalette === picker.value);
+      }
     };
     const selectPalette = index => {
       picker.value = index;
@@ -77,6 +85,18 @@ for (const panel of tripPanels) {
         event.preventDefault();
         if (!event.repeat) select();
       });
+    }
+    for (const data3d of shapes3d) {
+      const select3d = () => selectPalette(data3d.dataset['3dPalette']);
+      data3d.addEventListener('click', select3d);
+      data3d.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) select3d();
+      });
+    }
+    for (const row of tableRows) {
+      row.addEventListener('click', () => selectPalette(row.dataset.tablePalette));
     }
     revealPalette();
   }

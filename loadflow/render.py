@@ -1,10 +1,22 @@
 """Composition des instantanés HTML avec ressources incorporées."""
 
+import json
 from html import escape
 from string import Template
 from urllib.parse import quote
 
-from .domain import action, percent, priority, remaining, stage, summary
+from .domain import (
+    action,
+    overview,
+    percent,
+    primary_issue,
+    priority,
+    remaining,
+    stage,
+    stage_counts,
+    summary,
+    truck_counts,
+)
 
 
 def safe(value):
@@ -18,21 +30,57 @@ def measure(value):
     return grouped.replace(".", ",").replace("-", "−")
 
 
+DIMENSION_LABELS = {
+    "camion": "dim_truck",
+    "ville": "dim_city",
+    "etape": "dim_stage",
+    "chargement": "dim_load",
+    "quai": "dim_dock",
+    "depart": "dim_time",
+    "type": "dim_type",
+    "controle": "dim_control",
+    "priorite": "priority",
+}
+
+REGISTRY_KEYS = (
+    "palette",
+    "truck",
+    "destination",
+    "rank",
+    "stop",
+    "weight",
+    "volume",
+    "status",
+)
+
+
 def option(value, label):
     """Produit une option dont le texte est déjà échappé."""
     return f'<option value="{safe(value)}">{label}</option>'
 
 
 class Renderer:
-    def __init__(self, base, cfg, trips):
+    def __init__(self, base, cfg, trips, rows=()):
         """Charge les ressources locales une seule fois."""
         self.cfg = cfg
         self.labels = {k: safe(v) for k, v in cfg["labels"].items()}
         self.trips = trips
+        self.rows = list(rows)
         paths = cfg["paths"]
+        keys = (
+            "layout",
+            "style",
+            "logo",
+            "truck",
+            "script",
+            "scene_style",
+            "charts_style",
+            "scene_script",
+            "charts_script",
+            "theme_script",
+        )
         self.assets = {
-            k: (base / paths[k]).read_text(encoding="utf-8")
-            for k in ("layout", "style", "script", "logo", "truck")
+            k: (base / paths[k]).read_text(encoding="utf-8") for k in keys
         }
 
     def badge(self, t):
@@ -112,22 +160,171 @@ class Renderer:
             f"<span>{self.labels['door']}</span></div>"
         )
 
-    def views(self, i, t):
-        """Laisse la vue de dessus accessible au-delà de douze palettes."""
-        labels = self.labels
-        if len(t.rows) > 12:
-            return f'<div data-view-panel="plan">{self.plan(i, t)}</div>'
+    def scene3d_face(self, name, code=""):
+        """Compose une face du volume 3D, avec son code si nécessaire."""
+        text = f"<b>{safe(code)}</b>" if code else ""
+        return f'<span class="face3d face3d-{name}">{text}</span>'
+
+    def scene3d_pallet(self, i, n, p):
+        """Dessine une palette présente dans la scène 3D."""
+        state = self.palette_state(p)
+        name = f"{safe(p.code)} · {self.labels[state]}"
+        faces = "".join(
+            self.scene3d_face(k, p.code if k in ("front", "top") else "")
+            for k in ("front", "back", "left", "right", "top", "bottom")
+        )
         return (
-            f'<div class="views" role="group" aria-label="{labels["views"]}">'
-            f'<button type="button" data-view="iso" aria-pressed="true" '
-            f'aria-controls="iso-{i}">'
-            f"{labels['isometric']}</button>"
-            f'<button type="button" data-view="plan" aria-pressed="false" '
-            f'aria-controls="plan-{i}">'
-            f"{labels['top_view']}</button></div>"
-            f'<div data-view-panel="iso" id="iso-{i}">{self.scene(i, t)}</div>'
-            f'<div data-view-panel="plan" id="plan-{i}" hidden>'
-            f"{self.plan(i, t)}</div>"
+            f'<div class="pallet3d {state}" data-3d-palette="{n}" '
+            f'style="--col:{n % 3};--row:{n // 3}" role="button" '
+            f'tabindex="0" aria-label="{name}" aria-controls="details-{i}" '
+            f'aria-pressed="{str(n == 0).lower()}">{faces}</div>'
+        )
+
+    def scene3d_slot(self, n):
+        """Réserve un emplacement libre dans la scène 3D."""
+        return (
+            f'<div class="slot3d" aria-hidden="true" '
+            f'style="--col:{n % 3};--row:{n // 3}"></div>'
+        )
+
+    def scene3d_toolbar(self, i):
+        """Construit la barre d'outils de la scène 3D."""
+        labels = self.labels
+        return (
+            '<div class="scene3d-bar">'
+            f'<span class="scene3d-hint" id="scene3d-hint-{i}">'
+            f"{labels['view_3d_hint']}</span>"
+            '<div class="scene3d-tools"><label class="scene3d-zoom">'
+            f'{labels["zoom"]}<input type="range" min="0.7" max="1.5" '
+            f'step="0.05" value="1" data-3d-zoom '
+            f'aria-label="{labels["zoom"]}"></label>'
+            '<button type="button" class="scene3d-reset" '
+            f"data-3d-reset>{labels['reset_view']}</button></div></div>"
+        )
+
+    def scene3d_truck(self, slots):
+        """Assemble le volume du camion et ses emplacements."""
+        shell = "".join(
+            f'<div class="truck3d-face truck3d-{k}" aria-hidden="true"></div>'
+            for k in ("floor", "back", "left", "right")
+        )
+        cab = (
+            '<div class="truck3d-cab" aria-hidden="true">'
+            f"<span>{self.labels['cab']}</span></div>"
+        )
+        return f'<div class="truck3d">{shell}{cab}{slots}</div>'
+
+    def scene3d(self, i, t):
+        """Compose la scène 3D du camion et ses douze emplacements."""
+        labels = self.labels
+        slots = "".join(
+            self.scene3d_pallet(i, n, t.rows[n])
+            if n < len(t.rows)
+            else self.scene3d_slot(n)
+            for n in range(12)
+        )
+        return (
+            '<div class="scene3d" data-scene3d>'
+            f"{self.scene3d_toolbar(i)}"
+            '<div class="scene3d-viewport" data-3d-viewport tabindex="0" '
+            f'role="region" aria-describedby="scene3d-hint-{i}" '
+            f'aria-label="{labels["preview"]} · '
+            f'{safe(t.city)}"><div class="scene3d-stage" '
+            'style="--rx:-18deg;--ry:-32deg;--zoom:1">'
+            f"{self.scene3d_truck(slots)}</div>"
+            '<span class="scene3d-door-label" aria-hidden="true">'
+            f"{labels['door']}</span></div></div>"
+        )
+
+    def palette_row(self, i, n, p):
+        """Produit une ligne de tableau pour une palette du camion."""
+        state = self.palette_state(p)
+        labels = self.labels
+        return (
+            '<tr><td><button type="button" class="row-select" '
+            f'data-table-palette="{n}" '
+            f'aria-pressed="{str(n == 0).lower()}" '
+            f'aria-controls="details-{i}">{safe(p.code)}</button></td>'
+            f"<td>{p.rank}</td><td>{p.stop}</td>"
+            f"<td>{measure(p.kg)} {labels['unit']}</td>"
+            f"<td>{measure(p.m3)} {labels['cube']}</td>"
+            f'<td><span class="badge {state}">{labels[state]}</span></td></tr>'
+        )
+
+    def palette_table(self, i, t):
+        """Présente les palettes du camion sous forme de tableau."""
+        labels = self.labels
+        if not t.rows:
+            return f'<p class="empty">{labels["empty"]}</p>'
+        heads = ("palette", "rank", "stop", "weight", "volume", "load")
+        head = "".join(f'<th scope="col">{labels[k]}</th>' for k in heads)
+        body = "".join(self.palette_row(i, n, p) for n, p in enumerate(t.rows))
+        return (
+            '<div class="palette-table-wrap" tabindex="0" role="region" '
+            f'aria-label="{labels["palette"]} · {safe(t.code)}">'
+            '<table class="data-table palette-table">'
+            f"<thead><tr>{head}</tr></thead>"
+            f"<tbody>{body}</tbody></table></div>"
+        )
+
+    def view_button(self, view, panel, label, i, active):
+        """Écrit un onglet de vue avec son état initial."""
+        pressed = str(active).lower()
+        return (
+            f'<button type="button" data-view="{view}" '
+            f'aria-pressed="{pressed}" aria-controls="{panel}-{i}">'
+            f"{label}</button>"
+        )
+
+    def view_tabs(self, i, entries):
+        """Assemble les onglets de vue à partir de leurs descriptions."""
+        buttons = "".join(
+            self.view_button(view, panel, self.labels[key], i, active)
+            for view, panel, key, active in entries
+        )
+        return (
+            '<div class="views" role="group" '
+            f'aria-label="{self.labels["views"]}">{buttons}</div>'
+        )
+
+    def view_panel(self, view, i, html, hidden=False):
+        """Enveloppe une vue dans son panneau adressable."""
+        flag = " hidden" if hidden else ""
+        prefix = "view" if view == "3d" else ""
+        return (
+            f'<div data-view-panel="{view}" id="{prefix}{view}-{i}"{flag}>'
+            f"{html}</div>"
+        )
+
+    def views_compact(self, i, t):
+        """Réduit les vues au plan et au tableau pour un camion chargé."""
+        entries = [
+            ("plan", "plan", "top_view", True),
+            ("table", "table", "view_table", False),
+        ]
+        table = self.palette_table(i, t)
+        return (
+            f"{self.view_tabs(i, entries)}"
+            f"{self.view_panel('plan', i, self.plan(i, t))}"
+            f"{self.view_panel('table', i, table, True)}"
+        )
+
+    def views(self, i, t):
+        """Propose les vues 3D, isométrique, plan et tableau."""
+        if len(t.rows) > 12:
+            return self.views_compact(i, t)
+        entries = (
+            ("3d", "view3d", "view_3d", True),
+            ("iso", "iso", "isometric", False),
+            ("plan", "plan", "top_view", False),
+            ("table", "table", "view_table", False),
+        )
+        return (
+            f"{self.view_tabs(i, entries)}"
+            f"{self.view_panel('3d', i, self.scene3d(i, t))}"
+            f"{self.view_panel('iso', i, self.scene(i, t), True)}"
+            f"{self.view_panel('plan', i, self.plan(i, t), True)}"
+            f"{self.view_panel('table', i, self.palette_table(i, t), True)}"
         )
 
     def facts(self, values, css):
@@ -274,13 +471,324 @@ class Renderer:
             f'<section class="schedule panel" aria-labelledby="controls">'
             f'<h2 id="controls">{labels["controls_title"]}</h2>'
             f"<p>{labels['controls_hint']}</p>"
-            '<div class="table-wrap" tabindex="0" aria-labelledby="controls">'
+            '<div class="table-wrap" tabindex="0" role="region" '
+            'aria-labelledby="controls">'
             f"<table><thead><tr>{heads}</tr></thead>"
             f"<tbody>{rows}</tbody></table></div></section>"
         )
 
+    def chart_bar(self, label, count, peak, index):
+        """Produit une barre proportionnelle pour un graphique par défaut."""
+        width = count / peak * 100 if peak else 0
+        css = f"c{index % 4 + 1}"
+        return (
+            f'<li><span class="bar-label">{label}</span>'
+            f'<span class="bar-track"><span class="bar-fill {css}" '
+            f'style="width:{width:.1f}%"></span></span>'
+            f'<b class="bar-value">{count}</b></li>'
+        )
+
+    def chart_card(self, title, entries):
+        """Assemble une carte de graphique par défaut."""
+        peak = max((count for _, count in entries), default=0)
+        bars = "".join(
+            self.chart_bar(label, count, peak, n)
+            for n, (label, count) in enumerate(entries)
+        )
+        return (
+            f'<article class="chart-card"><h3>{title}</h3>'
+            f'<ul class="chart-bars">{bars}</ul></article>'
+        )
+
+    def stage_entries(self):
+        """Prépare les compteurs par étape dans l'ordre du flux."""
+        counts = stage_counts(self.rows, self.trips)
+        return [
+            (self.labels[key], counts[key])
+            for key in ("waiting", "assigned", "loading", "alert")
+        ]
+
+    def truck_entries(self):
+        """Prépare les compteurs par camion et hors affectation."""
+        lookup = {t.code: t for t in self.trips}
+        labels = self.labels
+        entries = []
+        for code, count in truck_counts(self.rows, self.trips):
+            if code and code in lookup:
+                label = f"{safe(code)} · {safe(lookup[code].city)}"
+            else:
+                label = labels["missing"]
+            entries.append((label, count))
+        return entries
+
+    def charts(self):
+        """Compose les analyses par défaut calculées en Python."""
+        labels = self.labels
+        stage = self.chart_card(labels["stage_chart"], self.stage_entries())
+        truck = self.chart_card(labels["truck_chart"], self.truck_entries())
+        return (
+            '<section class="panel charts" id="analysis" '
+            'aria-labelledby="charts-title"><div class="section-head"><div>'
+            f'<h2 id="charts-title">{labels["charts_title"]}</h2>'
+            f"<p>{labels['charts_hint']}</p></div></div>"
+            f'<div class="charts-grid">{stage}{truck}</div></section>'
+        )
+
+    def builder_select(self, key, label_key):
+        """Écrit un sélecteur vide alimenté par le script des graphiques."""
+        labels = self.labels
+        return (
+            f"<label>{labels[label_key]}<select data-builder-{key}>"
+            "</select></label>"
+        )
+
+    def builder_title_field(self):
+        """Écrit le champ de titre personnalisé du graphique."""
+        labels = self.labels
+        return (
+            '<label class="builder-title-field">'
+            f'{labels["builder_name"]}<input type="text" '
+            f'data-builder-title maxlength="80" '
+            f'placeholder="{labels["builder_name_placeholder"]}"></label>'
+        )
+
+    def builder_actions(self):
+        """Écrit les boutons d'ajout et de réinitialisation."""
+        labels = self.labels
+        return (
+            '<div class="builder-actions"><button type="button" '
+            f'class="primary" data-builder-add>{labels["builder_add"]}'
+            '</button><button type="button" data-builder-reset>'
+            f"{labels['builder_reset']}</button></div>"
+        )
+
+    def builder_form(self):
+        """Compose le formulaire du constructeur de graphiques."""
+        fields = (
+            ("object", "builder_object"),
+            ("dimension", "builder_dimension"),
+            ("measure", "builder_measure"),
+            ("type", "builder_chart"),
+            ("filter", "builder_filter"),
+        )
+        selects = "".join(
+            self.builder_select(key, label) for key, label in fields
+        )
+        return (
+            '<form class="builder-form" data-chart-builder>'
+            f"{selects}{self.builder_title_field()}"
+            f"{self.builder_actions()}</form>"
+        )
+
+    def builder(self):
+        """Compose la section du constructeur de graphiques."""
+        labels = self.labels
+        return (
+            '<section class="panel builder" id="chart-builder" '
+            'aria-labelledby="builder-title"><div class="section-head"><div>'
+            f'<h2 id="builder-title">{labels["builder_title"]}</h2>'
+            f"<p>{labels['builder_hint']}</p></div></div>"
+            f"{self.builder_form()}"
+            '<div class="builder-preview" data-builder-preview '
+            'aria-live="polite"></div>'
+            '<div class="custom-gallery" data-custom-gallery>'
+            f"<h3>{labels['builder_gallery']}</h3>"
+            '<p class="gallery-status" role="status" '
+            "data-gallery-status></p>"
+            '<p class="empty" data-gallery-empty>'
+            f"{labels['builder_gallery_empty']}</p>"
+            '<div class="custom-gallery-grid" data-gallery-grid></div>'
+            "</div></section>"
+        )
+
+    def trip_lookup(self):
+        """Indexe les tournées par leur code."""
+        return {t.code: t for t in self.trips}
+
+    def palette_payload(self, p, lookup):
+        """Décrit une palette pour les graphiques personnalisés."""
+        labels = self.cfg["labels"]
+        t = lookup.get(p.truck)
+        dash = "—"
+        kind = self.cfg["trips"][t.code][0] if t else dash
+        control = labels[primary_issue(t, self.cfg)[1]] if t else dash
+        return {
+            "palette": p.code,
+            "camion": t.code if t else labels["missing"],
+            "ville": t.city if t else dash,
+            "type": kind,
+            "quai": t.dock if t else dash,
+            "depart": t.time if t else dash,
+            "etape": labels[stage(p, t)],
+            "chargement": labels["loaded" if p.loaded else "planned"],
+            "controle": control,
+            "kg": float(p.kg),
+            "m3": float(p.m3),
+            "rang": p.rank,
+            "stop": p.stop,
+        }
+
+    def truck_payload(self, t):
+        """Décrit une tournée pour les graphiques personnalisés."""
+        labels = self.cfg["labels"]
+        return {
+            "camion": t.code,
+            "ville": t.city,
+            "type": self.cfg["trips"][t.code][0],
+            "quai": t.dock,
+            "depart": t.time,
+            "controle": labels[primary_issue(t, self.cfg)[1]],
+            "priorite": labels[f"priority_{priority(t, self.cfg)}"],
+            "kg": float(t.kg),
+            "m3": float(t.m3),
+            "palettes": len(t.rows),
+            "chargees": sum(p.loaded for p in t.rows),
+        }
+
+    def dimension(self, key, label_key=None):
+        """Décrit une dimension du constructeur avec son libellé."""
+        labels = self.cfg["labels"]
+        name = label_key or DIMENSION_LABELS[key]
+        return {"key": key, "label": labels[name]}
+
+    def measure_spec(self, key, label_key, field, mode):
+        """Décrit une mesure du constructeur et son mode de calcul."""
+        return {
+            "key": key,
+            "label": self.cfg["labels"][label_key],
+            "field": field,
+            "mode": mode,
+        }
+
+    def chart_dimensions(self):
+        """Décrit les dimensions disponibles pour chaque objet."""
+        palette_keys = (
+            "camion",
+            "ville",
+            "etape",
+            "chargement",
+            "quai",
+            "depart",
+            "type",
+            "controle",
+        )
+        truck_keys = ("camion", "ville", "type", "quai", "depart", "controle")
+        trucks = [self.dimension(k) for k in truck_keys]
+        trucks.append(self.dimension("priorite", "priority"))
+        return {
+            "palettes": [self.dimension(k) for k in palette_keys],
+            "camions": trucks,
+        }
+
+    def chart_measures(self):
+        """Décrit les mesures disponibles pour chaque objet."""
+        count = self.measure_spec("count", "measure_count", "", "count")
+        kg = self.measure_spec("kg", "measure_kg", "kg", "sum")
+        m3 = self.measure_spec("m3", "measure_m3", "m3", "sum")
+        palettes = self.measure_spec(
+            "palettes", "measure_palettes", "palettes", "sum"
+        )
+        loaded = self.measure_spec(
+            "loaded", "measure_loaded", "chargees", "sum"
+        )
+        return {
+            "palettes": [count, kg, m3],
+            "camions": [count, palettes, loaded, kg, m3],
+        }
+
+    def chart_labels(self):
+        """Assemble les libellés bruts utiles au constructeur JS."""
+        labels = self.cfg["labels"]
+        objects = [
+            ["palettes", labels["builder_object_palettes"]],
+            ["camions", labels["builder_object_trucks"]],
+        ]
+        types = [
+            ["bar", labels["chart_bar"]],
+            ["hbar", labels["chart_hbar"]],
+            ["donut", labels["chart_donut"]],
+            ["line", labels["chart_line"]],
+        ]
+        return {
+            "all": labels["builder_all"],
+            "autoTitle": labels["builder_auto_title"],
+            "empty": labels["builder_empty"],
+            "remove": labels["builder_remove"],
+            "added": labels["builder_added"],
+            "removed": labels["builder_removed"],
+            "objects": objects,
+            "dimensions": self.chart_dimensions(),
+            "measures": self.chart_measures(),
+            "chartTypes": types,
+        }
+
+    def chart_payload(self):
+        """Prépare les données JSON du constructeur de graphiques."""
+        lookup = self.trip_lookup()
+        return {
+            "palettes": [self.palette_payload(p, lookup) for p in self.rows],
+            "camions": [self.truck_payload(t) for t in self.trips],
+            "labels": self.chart_labels(),
+            "filters": {
+                "palettes": {"field": "camion"},
+                "camions": {"field": "controle"},
+            },
+        }
+
+    def chart_json(self):
+        """Sérialise les données des graphiques sans fermer la balise."""
+        text = json.dumps(self.chart_payload(), ensure_ascii=False)
+        for char, code in (("<", "u003c"), (">", "u003e"), ("&", "u0026")):
+            text = text.replace(char, f"\\{code}")
+        return (
+            f'<script type="application/json" id="chart-data">{text}</script>'
+        )
+
+    def registry_row(self, p, lookup):
+        """Décrit une palette dans le registre global."""
+        t = lookup.get(p.truck)
+        labels = self.labels
+        truck = safe(t.code) if t else labels["missing"]
+        city = safe(t.city) if t else "—"
+        status = (
+            self.badge(t)
+            if t
+            else f'<span class="badge neutral">{labels["missing"]}</span>'
+        )
+        return (
+            f"<tr><td><code>{safe(p.code)}</code></td><td>{truck}</td>"
+            f"<td>{city}</td><td>{p.rank or '—'}</td><td>{p.stop}</td>"
+            f"<td>{measure(p.kg)} {labels['unit']}</td>"
+            f"<td>{measure(p.m3)} {labels['cube']}</td>"
+            f"<td>{status}</td></tr>"
+        )
+
+    def registry_table(self):
+        """Affiche toutes les palettes du lot dans un tableau."""
+        labels = self.labels
+        head = (
+            '<section class="schedule panel registry" '
+            'aria-labelledby="registry-title">'
+            f'<h2 id="registry-title">{labels["registry_title"]}</h2>'
+            f"<p>{labels['registry_hint']}</p>"
+        )
+        if not self.rows:
+            return f'{head}<p class="empty">{labels["empty"]}</p></section>'
+        lookup = self.trip_lookup()
+        heads = "".join(
+            f'<th scope="col">{labels[k]}</th>' for k in REGISTRY_KEYS
+        )
+        rows = "".join(self.registry_row(p, lookup) for p in self.rows)
+        return (
+            f"{head}"
+            '<div class="table-wrap" tabindex="0" role="region" '
+            'aria-labelledby="registry-title">'
+            f'<table class="data-table registry-table"><thead><tr>{heads}'
+            f"</tr></thead><tbody>{rows}</tbody></table></div></section>"
+        )
+
     def dashboard(self):
-        """Lie chaque camion aux jauges et au plan détaillé."""
+        """Lie chaque camion aux jauges, analyses et registres."""
         labels = self.labels
         panels = "".join(self.panel(i, t) for i, t in enumerate(self.trips))
         bars = "".join(self.bar(i, t) for i, t in enumerate(self.trips))
@@ -289,7 +797,8 @@ class Renderer:
             f'id="loading-plan">{panels}</div>'
             f'<section class="panel trips"><h2>{labels["chart"]}</h2>'
             f"<p>{labels['inspect']}</p>{bars}</section></div>"
-            f"{self.control_table()}"
+            f"{self.charts()}{self.builder()}{self.chart_json()}"
+            f"{self.control_table()}{self.registry_table()}"
         )
 
     def flow_card(self, p, t, key):
@@ -362,10 +871,42 @@ class Renderer:
         filters = self.filters(groups, len(rows))
         return f'{filters}<div class="board">{columns}</div>'
 
+    def overview_stat(self, data, key, label):
+        """Écrit un compteur de la synthèse d'exploitation."""
+        return (
+            '<div class="overview-stat">'
+            f'<span class="stat-value">{data[key]}</span>'
+            f'<span class="stat-label">{label}</span></div>'
+        )
+
+    def overview_strip(self):
+        """Affiche les volumes de flotte calculés par le domaine."""
+        labels = self.labels
+        data = overview(self.rows, self.trips, self.cfg)
+        fields = (
+            ("palettes", "total_palettes"),
+            ("trucks", "total_trucks"),
+            ("loaded", "loaded_pallets"),
+            ("to_load", "to_load_pallets"),
+            ("unassigned", "unassigned_pallets"),
+            ("departed", "departed_trucks"),
+        )
+        stats = "".join(
+            self.overview_stat(data, key, labels[label])
+            for key, label in fields
+        )
+        return (
+            f'<section class="overview-strip" '
+            f'aria-label="{labels["overview_title"]}">'
+            '<div class="overview-head"><h2>'
+            f"{labels['overview_title']}</h2><p>{labels['overview_hint']}</p>"
+            f'</div><div class="overview-stats">{stats}</div></section>'
+        )
+
     def metrics(self):
         """Ajoute des sous-titres aux indicateurs fournis par le moteur."""
         labels = self.labels
-        return "".join(
+        cards = "".join(
             f'<section class="metric panel {k}"><h2>{labels[k]}</h2>'
             f"<strong>{v}</strong><small>{labels[f'{k}_hint']}"
             + (
@@ -376,13 +917,28 @@ class Renderer:
             + "</small></section>"
             for k, v in summary(self.trips, self.cfg).items()
         )
+        return cards + self.overview_strip()
 
-    def page(self, page, content, stamp):
-        """Inclut navigation, provenance, date et indicateurs calculés."""
+    def page_assets(self):
+        """Regroupe les ressources incorporées attendues par le modèle."""
+        assets = self.assets
+        return {
+            "logo": assets["logo"],
+            "css": assets["style"],
+            "css_scene3d": assets["scene_style"],
+            "css_charts": assets["charts_style"],
+            "js": assets["script"],
+            "js_theme": assets["theme_script"],
+            "js_scene3d": assets["scene_script"],
+            "js_charts": assets["charts_script"],
+        }
+
+    def page_values(self, page, content, stamp):
+        """Assemble les valeurs de substitution du modèle de page."""
         paths = self.cfg["paths"]
         current = 'aria-current="page"'
-        return Template(self.assets["layout"]).substitute(
-            self.labels,
+        values = self.page_assets()
+        values.update(
             page=page,
             title=self.labels[page],
             intro=self.labels[f"{page}_intro"],
@@ -395,7 +951,12 @@ class Renderer:
             dashboard_current=current if page == "dashboard" else "",
             flow_current=current if page == "flow" else "",
             clock=safe(self.cfg["clock"]),
-            logo=self.assets["logo"],
-            css=self.assets["style"],
-            js=self.assets["script"],
+        )
+        return values
+
+    def page(self, page, content, stamp):
+        """Inclut navigation, provenance, date et indicateurs calculés."""
+        values = self.page_values(page, content, stamp)
+        return Template(self.assets["layout"]).substitute(
+            {**self.labels, **values}
         )

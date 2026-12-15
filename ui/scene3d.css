@@ -1,0 +1,701 @@
+/* LOADFLOW — vue 3D CSS du chargement camion (hors-ligne, sans dépendance) */
+
+.scene3d {
+  /* Géométrie : boîte 60 x 64 x 72, pas 66 (X) et 72 (Z) */
+  --s3d-w: 60px;
+  --s3d-h: 72px;
+  --s3d-d: 64px;
+  --s3d-fit: 1;
+  --s3d-text: var(--text, #0f172a);
+  --s3d-muted: var(--muted, #64748b);
+  --s3d-line: var(--line, #dfe7f2);
+  --s3d-blue: var(--blue, #2563eb);
+  --s3d-cyan: var(--cyan, #0891b2);
+  --s3d-panel: var(--panel, #ffffff);
+  --s3d-surface: var(--surface, #eef2f8);
+  --s3d-wall-line: color-mix(in srgb, var(--s3d-blue) 34%, transparent);
+  --s3d-view-bg:
+    radial-gradient(ellipse 68% 52% at 50% 46%, color-mix(in srgb, var(--s3d-blue) 13%, transparent), transparent 72%),
+    radial-gradient(ellipse 56% 26% at 50% 80%, rgb(15 23 42 / .16), transparent 74%);
+
+  /* Palettes prévues : fonds opaques thémés, contraste ≥ 4.5:1 */
+  --s3d-planned-bg: #e3f4f8;
+  --s3d-planned-top-bg: #d9eef4;
+  --s3d-planned-bottom-bg: #cfe9f0;
+  --s3d-planned-stripe: rgb(8 145 178 / .16);
+  --s3d-planned-stripe-soft: rgb(7 94 115 / .08);
+  --s3d-planned-text: #075e73;
+  --s3d-planned-edge: #0e7490;
+  --s3d-planned-top-edge: #0b6a82;
+  --s3d-planned-glow: rgb(8 145 178 / .45);
+
+  /* Palettes chargées : bleu assombri pour blanc ≥ 4.5:1 */
+  --s3d-loaded-top: #2a62cc;
+  --s3d-loaded-mid: #2456b4;
+  --s3d-loaded-bottom: #173f92;
+  --s3d-loaded-side: #2a62cc;
+  --s3d-loaded-side-2: #1b47a4;
+  --s3d-loaded-text: #f8fbff;
+  --s3d-loaded-edge: rgb(191 219 254 / .72);
+  --s3d-loaded-inner-edge: rgb(255 255 255 / .55);
+  --s3d-loaded-glow: rgb(96 165 250 / .6);
+  --s3d-wood-1: #f0d7ab;
+  --s3d-wood-2: #dcb87f;
+  --s3d-wood-3: #bf955e;
+  --s3d-wood-4: #8f6a3e;
+  --s3d-wood-5: #6d4d28;
+  --s3d-wood-text: #3d2a12;
+  --s3d-wood-grain: rgb(122 75 32 / .16);
+
+  /* Plancher, parois */
+  --s3d-floor-border: color-mix(in srgb, var(--s3d-blue) 38%, var(--s3d-line));
+  --s3d-floor-a: color-mix(in srgb, var(--s3d-blue) 15%, var(--s3d-surface));
+  --s3d-floor-b: var(--s3d-surface);
+  --s3d-floor-line: color-mix(in srgb, var(--s3d-text) 13%, transparent);
+  --s3d-floor-inset: color-mix(in srgb, var(--s3d-panel) 42%, transparent);
+  --s3d-floor-glow: color-mix(in srgb, var(--s3d-blue) 14%, transparent);
+  --s3d-wall-border: color-mix(in srgb, var(--s3d-blue) 34%, transparent);
+  --s3d-wall-a: color-mix(in srgb, var(--s3d-blue) 17%, transparent);
+  --s3d-wall-b: color-mix(in srgb, var(--s3d-cyan) 5%, transparent);
+  --s3d-wall-inner: color-mix(in srgb, #ffffff 14%, transparent);
+
+  /* Cabine */
+  --s3d-cab-border: #5b8fd6;
+  --s3d-cab-bg: #b9d4f7;
+  --s3d-cab-lamp: #fff6c9;
+  --s3d-cab-glass-1: rgb(15 32 64 / .9);
+  --s3d-cab-glass-2: rgb(37 99 235 / .55);
+  --s3d-cab-hi: #eef5fe;
+  --s3d-cab-mid: #c3daf8;
+  --s3d-cab-lo: #8bb8ee;
+  --s3d-cab-side-hi: #c6ddfa;
+  --s3d-cab-side-mid: #7fb0ea;
+  --s3d-cab-side-lo: #5f96dd;
+  --s3d-cab-roof-hi: #f4f9ff;
+  --s3d-cab-roof-mid: #c9dffb;
+  --s3d-cab-roof-lo: #a9cbf5;
+  --s3d-cab-roof-border: #6f9fdc;
+  --s3d-cab-text: #1b3a68;
+  --s3d-cab-shadow: rgb(15 23 42 / .22);
+  --s3d-cab-inner: rgb(255 255 255 / .4);
+  --s3d-cab-roof-inner: rgb(255 255 255 / .45);
+  --s3d-cab-side-inner: rgb(255 255 255 / .34);
+
+  /* Anneau de focus double, lisible sur fonds clairs et sombres */
+  --s3d-focus-inner: #ffffff;
+  --s3d-focus-outer: #0b1220;
+
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+[data-theme="dark"] .scene3d {
+  --s3d-planned-bg: #10323b;
+  --s3d-planned-top-bg: #0d2a32;
+  --s3d-planned-bottom-bg: #0b242b;
+  --s3d-planned-stripe: rgb(89 222 239 / .16);
+  --s3d-planned-stripe-soft: rgb(89 222 239 / .06);
+  --s3d-planned-text: #59deef;
+  --s3d-planned-edge: #37d8ec;
+  --s3d-planned-top-edge: #59deef;
+  --s3d-planned-glow: rgb(55 216 236 / .5);
+
+  --s3d-loaded-top: #1f4fa8;
+  --s3d-loaded-mid: #1a4496;
+  --s3d-loaded-bottom: #123576;
+  --s3d-loaded-side: #1f4fa8;
+  --s3d-loaded-side-2: #143b85;
+  --s3d-loaded-text: #f4f9ff;
+  --s3d-loaded-edge: rgb(147 197 253 / .62);
+  --s3d-loaded-inner-edge: rgb(255 255 255 / .25);
+  --s3d-loaded-glow: rgb(96 165 250 / .5);
+  --s3d-wood-1: #3b2c1b;
+  --s3d-wood-2: #2f2215;
+  --s3d-wood-3: #241a10;
+  --s3d-wood-4: #1c140c;
+  --s3d-wood-5: #140e08;
+  --s3d-wood-text: #f3dfbe;
+  --s3d-wood-grain: rgb(243 223 190 / .12);
+
+  --s3d-floor-border: color-mix(in srgb, #78afff 38%, #25334a);
+  --s3d-floor-a: #243853;
+  --s3d-floor-b: #182131;
+  --s3d-floor-line: color-mix(in srgb, #f8fafc 14%, transparent);
+  --s3d-floor-inset: color-mix(in srgb, #111927 55%, transparent);
+  --s3d-floor-glow: color-mix(in srgb, #78afff 16%, transparent);
+  --s3d-wall-border: color-mix(in srgb, #78afff 36%, transparent);
+  --s3d-wall-a: color-mix(in srgb, #78afff 20%, transparent);
+  --s3d-wall-b: color-mix(in srgb, #37d8ec 7%, transparent);
+  --s3d-wall-inner: color-mix(in srgb, #ffffff 10%, transparent);
+
+  --s3d-cab-border: #4b79b8;
+  --s3d-cab-bg: #1b2e4a;
+  --s3d-cab-lamp: #ffe9a8;
+  --s3d-cab-glass-1: rgb(3 10 24 / .9);
+  --s3d-cab-glass-2: rgb(120 175 255 / .35);
+  --s3d-cab-hi: #2d4d7d;
+  --s3d-cab-mid: #1f3a61;
+  --s3d-cab-lo: #152a47;
+  --s3d-cab-side-hi: #29497a;
+  --s3d-cab-side-mid: #1c3a63;
+  --s3d-cab-side-lo: #142b4a;
+  --s3d-cab-roof-hi: #2b4c7c;
+  --s3d-cab-roof-mid: #1d3a60;
+  --s3d-cab-roof-lo: #152c4a;
+  --s3d-cab-roof-border: #3f6ca8;
+  --s3d-cab-text: #dbeafe;
+  --s3d-cab-shadow: rgb(0 0 0 / .55);
+  --s3d-cab-inner: rgb(255 255 255 / .12);
+  --s3d-cab-roof-inner: rgb(255 255 255 / .14);
+  --s3d-cab-side-inner: rgb(255 255 255 / .1);
+}
+
+/* Barre d'outils */
+.scene3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-inline: 2px;
+}
+
+.scene3d-hint {
+  color: var(--s3d-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.scene3d-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-left: auto;
+}
+
+.scene3d-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--s3d-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.scene3d-zoom input[type="range"] {
+  width: 104px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--s3d-blue);
+  cursor: pointer;
+}
+
+.scene3d-zoom input[type="range"]:focus-visible {
+  outline: 2px solid var(--s3d-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.scene3d-reset {
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--s3d-line);
+  border-radius: 8px;
+  background-color: var(--s3d-panel);
+  background-image: linear-gradient(150deg, color-mix(in srgb, var(--s3d-blue) 8%, transparent), transparent 70%);
+  color: var(--s3d-text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+
+.scene3d-reset:hover {
+  border-color: var(--s3d-blue);
+  color: var(--s3d-blue);
+}
+
+.scene3d-reset:active {
+  transform: translateY(1px);
+}
+
+/* Scène */
+.scene3d-viewport {
+  position: relative;
+  overflow: hidden;
+  height: clamp(360px, 42vw, 450px);
+  min-height: 300px;
+  border: 1px solid var(--s3d-line);
+  border-radius: 14px;
+  background-color: var(--s3d-surface);
+  background-image: var(--s3d-view-bg);
+  perspective: 1050px;
+  perspective-origin: 50% 45%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene3d-viewport:focus-visible {
+  outline: 2px solid var(--s3d-blue);
+  outline-offset: 2px;
+}
+
+.scene3d-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+/* Seules les palettes reçoivent les pointeurs ; le reste laisse passer le drag/tap */
+.scene3d-stage,
+.truck3d,
+.truck3d-face,
+.truck3d-cab,
+.slot3d {
+  pointer-events: none;
+}
+
+.scene3d-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  /* Rotation puis zoom écran (sans déformer la perspective) */
+  transform:
+    scale(var(--zoom, 1))
+    scale(var(--s3d-fit, 1))
+    rotateX(var(--rx, -18deg))
+    rotateY(var(--ry, -32deg));
+  transform-origin: 50% 50%;
+  transition: transform .18s ease-out;
+  will-change: transform;
+}
+
+.scene3d-viewport.is-dragging .scene3d-stage {
+  transition: none;
+}
+
+/* Camion : 210 x 260 px, plancher à y = 170px, profondeur 300px */
+.truck3d {
+  position: relative;
+  flex: 0 0 auto;
+  width: 210px;
+  height: 260px;
+  transform-style: preserve-3d;
+}
+
+.truck3d,
+.truck3d-face,
+.truck3d-cab,
+.pallet3d,
+.pallet3d *,
+.slot3d {
+  box-sizing: border-box;
+}
+
+.truck3d-face {
+  position: absolute;
+}
+
+/* Plancher + grille discrète alignée sur les emplacements */
+.truck3d-floor {
+  left: 0;
+  top: 20px;
+  width: 210px;
+  height: 300px;
+  border: 1px solid var(--s3d-floor-border);
+  border-radius: 10px;
+  transform: rotateX(90deg);
+  background-color: var(--s3d-floor-b);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 65px, var(--s3d-floor-line) 65px 66px),
+    repeating-linear-gradient(0deg, transparent 0 71px, var(--s3d-floor-line) 71px 72px),
+    linear-gradient(155deg, var(--s3d-floor-a), var(--s3d-floor-b) 72%);
+  background-position: 9px 10px, 9px 10px, 0 0;
+  box-shadow:
+    inset 0 0 0 4px var(--s3d-floor-inset),
+    inset 0 0 26px var(--s3d-floor-glow);
+}
+
+/* Parois translucides */
+.truck3d-back,
+.truck3d-left,
+.truck3d-right {
+  border: 1px solid var(--s3d-wall-border);
+  background-image: linear-gradient(180deg, var(--s3d-wall-a), var(--s3d-wall-b));
+  box-shadow: inset 0 0 0 1px var(--s3d-wall-inner);
+}
+
+.truck3d-back {
+  left: 0;
+  top: 84px;
+  width: 210px;
+  height: 86px;
+  border-radius: 8px 8px 4px 4px;
+  transform: translateZ(-150px);
+}
+
+.truck3d-left,
+.truck3d-right {
+  top: 84px;
+  width: 300px;
+  height: 86px;
+  border-radius: 6px;
+}
+
+.truck3d-left {
+  left: -255px;
+  transform: rotateY(-90deg);
+}
+
+.truck3d-right {
+  left: -45px;
+  transform: rotateY(90deg);
+}
+
+/* Cabine, à l'avant côté porte (z > 150) */
+.truck3d-cab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 84px;
+  transform-style: preserve-3d;
+  transform: translate3d(15px, 86px, 246px);
+  border: 1px solid var(--s3d-cab-border);
+  border-radius: 14px 14px 8px 8px;
+  background-color: var(--s3d-cab-bg);
+  background-image:
+    radial-gradient(circle at 22% 78%, var(--s3d-cab-lamp) 0 4px, transparent 5px),
+    radial-gradient(circle at 78% 78%, var(--s3d-cab-lamp) 0 4px, transparent 5px),
+    linear-gradient(165deg, var(--s3d-cab-glass-1), var(--s3d-cab-glass-2)),
+    linear-gradient(160deg, var(--s3d-cab-hi) 0%, var(--s3d-cab-mid) 46%, var(--s3d-cab-lo) 100%);
+  background-position: 0 0, 0 0, 12px 12px, 0 0;
+  background-size: auto, auto, calc(100% - 24px) 28px, auto;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--s3d-cab-inner),
+    0 10px 24px var(--s3d-cab-shadow);
+}
+
+.truck3d-cab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 90px;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  border: 1px solid var(--s3d-cab-roof-border);
+  border-radius: 10px 10px 6px 6px;
+  background-image: linear-gradient(180deg, var(--s3d-cab-roof-hi), var(--s3d-cab-roof-mid) 60%, var(--s3d-cab-roof-lo));
+  box-shadow: inset 0 0 0 1px var(--s3d-cab-roof-inner);
+  opacity: .94;
+}
+
+.truck3d-cab::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 90px;
+  height: 84px;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  border: 1px solid var(--s3d-cab-border);
+  border-radius: 4px 12px 8px 4px;
+  background-image:
+    linear-gradient(165deg, var(--s3d-cab-glass-1), var(--s3d-cab-glass-2)),
+    linear-gradient(160deg, var(--s3d-cab-side-hi), var(--s3d-cab-side-mid) 68%, var(--s3d-cab-side-lo));
+  background-position: 8px 12px, 0 0;
+  background-size: calc(100% - 18px) 26px, auto;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px var(--s3d-cab-side-inner);
+}
+
+.truck3d-cab span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  text-align: center;
+  color: var(--s3d-cab-text);
+  font: 700 10px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Étiquette porte */
+.scene3d-door-label {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  border: 1px solid var(--s3d-line);
+  border-radius: 999px;
+  background-color: var(--s3d-panel);
+  background-image: linear-gradient(150deg, color-mix(in srgb, var(--s3d-cyan) 12%, transparent), transparent 75%);
+  color: var(--s3d-muted);
+  font: 600 10px/1.5 var(--mono, ui-monospace, monospace);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Emplacements libres (empreinte au sol) */
+.slot3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 64px;
+  border: 1px dashed color-mix(in srgb, var(--s3d-text) 26%, transparent);
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--s3d-surface) 42%, transparent);
+  transform:
+    translate3d(
+      calc(9px + var(--col, 0) * 66px),
+      137px,
+      calc(var(--row, 0) * 72px - 108px)
+    )
+    rotateX(90deg);
+  pointer-events: none;
+}
+
+/* Palettes 3D */
+.pallet3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 72px;
+  transform-style: preserve-3d;
+  transform: translate3d(
+    calc(9px + var(--col, 0) * 66px),
+    98px,
+    calc(var(--row, 0) * 72px - 108px)
+  );
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pallet3d.loaded {
+  --p-front: linear-gradient(160deg, var(--s3d-loaded-top) 0%, var(--s3d-loaded-mid) 46%, var(--s3d-loaded-bottom) 100%);
+  --p-side: linear-gradient(160deg, var(--s3d-loaded-side) 0%, var(--s3d-loaded-side-2) 100%);
+  --p-side-2: linear-gradient(160deg, var(--s3d-loaded-top) 0%, var(--s3d-loaded-bottom) 100%);
+  --p-top:
+    repeating-linear-gradient(90deg, var(--s3d-wood-grain) 0 2px, transparent 2px 12px),
+    linear-gradient(155deg, var(--s3d-wood-1) 0%, var(--s3d-wood-2) 48%, var(--s3d-wood-3) 100%);
+  --p-bottom: linear-gradient(160deg, var(--s3d-wood-4), var(--s3d-wood-5));
+  --p-text: var(--s3d-loaded-text);
+  --p-top-text: var(--s3d-wood-text);
+  --p-edge: var(--s3d-loaded-edge);
+  --p-top-edge: var(--s3d-loaded-inner-edge);
+  --p-glow: var(--s3d-loaded-glow);
+  --p-solid: var(--s3d-loaded-mid);
+  --p-top-solid: var(--s3d-wood-2);
+}
+
+.pallet3d.planned {
+  --p-front: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-side: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-side-2: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-top: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-bottom: repeating-linear-gradient(135deg, var(--s3d-planned-stripe-soft) 0 5px, transparent 5px 10px);
+  --p-text: var(--s3d-planned-text);
+  --p-top-text: var(--s3d-planned-text);
+  --p-edge: var(--s3d-planned-edge);
+  --p-top-edge: var(--s3d-planned-top-edge);
+  --p-glow: var(--s3d-planned-glow);
+  --p-solid: var(--s3d-planned-bg);
+  --p-top-solid: var(--s3d-planned-top-bg);
+}
+
+.pallet3d.planned .face3d {
+  border-style: dashed;
+  border-width: 1px;
+  background-color: var(--s3d-planned-bg);
+}
+
+.face3d {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--p-edge, rgb(191 219 254 / .7));
+  border-radius: 3px;
+  background-color: var(--p-solid, #3a7bea);
+  background-image: var(--p-side, linear-gradient(160deg, #4a86ef, #1d4fbd));
+  color: var(--p-text, #ffffff);
+  font: 700 11px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .02em;
+  backface-visibility: hidden;
+  transition: filter .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.face3d b {
+  display: block;
+  padding: 0 2px;
+  white-space: nowrap;
+  font: inherit;
+  pointer-events: none;
+}
+
+.face3d-front {
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 72px;
+  background-image: var(--p-front);
+  transform: translateZ(32px);
+}
+
+.face3d-back {
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 72px;
+  background-image: var(--p-side-2);
+  transform: rotateY(180deg) translateZ(32px);
+}
+
+.face3d-left {
+  left: -2px;
+  top: 0;
+  width: 64px;
+  height: 72px;
+  background-image: var(--p-side-2);
+  transform: rotateY(-90deg) translateZ(30px);
+}
+
+.face3d-right {
+  left: -2px;
+  top: 0;
+  width: 64px;
+  height: 72px;
+  background-image: var(--p-side);
+  transform: rotateY(90deg) translateZ(30px);
+}
+
+.face3d-top {
+  left: 0;
+  top: 4px;
+  width: 60px;
+  height: 64px;
+  border-color: var(--p-top-edge, var(--p-edge));
+  background-color: var(--p-top-solid, #d8b47c);
+  background-image: var(--p-top);
+  color: var(--p-top-text, #3d2a12);
+  transform: rotateX(90deg) translateZ(36px);
+}
+
+/* Surcharges opaques thémées des faces prévues (après les faces chargées) */
+.pallet3d.planned .face3d-top {
+  background-color: var(--s3d-planned-top-bg);
+  border-color: var(--s3d-planned-top-edge);
+  border-style: dashed;
+}
+
+.pallet3d.planned .face3d-bottom {
+  background-color: var(--s3d-planned-bottom-bg);
+}
+
+.face3d-bottom {
+  left: 0;
+  top: 4px;
+  width: 60px;
+  height: 64px;
+  background-image: var(--p-bottom);
+  transform: rotateX(-90deg) translateZ(36px);
+}
+
+/* Survol, focus, sélection */
+.pallet3d:hover .face3d {
+  filter: brightness(1.08);
+}
+
+.pallet3d[aria-pressed="true"] .face3d,
+.pallet3d[aria-pressed="true"]:hover .face3d {
+  filter: brightness(1.1);
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    0 0 16px var(--p-glow, rgb(96 165 250 / .6));
+}
+
+.pallet3d:focus-visible {
+  outline: none;
+}
+
+.pallet3d:focus-visible .face3d {
+  border-color: var(--s3d-focus-outer);
+  box-shadow: inset 0 0 0 2px var(--s3d-focus-inner);
+}
+
+.pallet3d:focus-visible .face3d-front,
+.pallet3d:focus-visible .face3d-top {
+  outline: 3px solid var(--s3d-focus-inner);
+  outline-offset: 0;
+  box-shadow:
+    0 0 0 6px var(--s3d-focus-outer),
+    inset 0 0 0 2px var(--s3d-focus-inner);
+}
+
+/* Accessibilité / mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  .scene3d-stage,
+  .face3d,
+  .scene3d-reset {
+    transition: none;
+  }
+}
+
+/* Adaptatif */
+@media (max-width: 900px) {
+  .scene3d {
+    --s3d-fit: .86;
+  }
+
+  .scene3d-viewport {
+    height: clamp(300px, 48vw, 380px);
+  }
+}
+
+@media (max-width: 600px) {
+  .scene3d {
+    --s3d-fit: .58;
+  }
+
+  .scene3d-viewport {
+    height: 300px;
+    min-height: 260px;
+  }
+
+  .scene3d-hint {
+    flex: 1 1 100%;
+  }
+
+  .scene3d-tools {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scene3d-reset {
+    min-height: 40px;
+  }
+}

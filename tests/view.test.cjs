@@ -250,7 +250,18 @@ function assertOffline(content, label) {
 }
 
 test('Ressources locales, pages autonomes et lot cohérent', () => {
-  for (const asset of ['layout.html', 'style.css', 'view.js', 'logo.svg', 'truck.svg']) {
+  for (const asset of [
+    'layout.html',
+    'style.css',
+    'view.js',
+    'logo.svg',
+    'truck.svg',
+    'scene3d.css',
+    'scene3d.js',
+    'charts.css',
+    'charts.js',
+    'theme.js',
+  ]) {
     assertOffline(read('ui', asset), 'ui/' + asset);
   }
   const paths = config.paths;
@@ -341,4 +352,153 @@ test('Plan, détail, contrôles et schéma partagent les mêmes index', () => {
   const targets = [...dashboard.matchAll(/data-trip-target="(\d+)"/g)].map(item => item[1]);
   assert.equal(targets.length, 4);
   assert.deepEqual([...targets].sort(), [...panelIndexes].sort());
+});
+
+test('Thème clair par défaut, bascule sombre puis retour en clair', () => {
+  const root = {dataset: {}};
+  const text = {textContent: ''};
+  const meta = {
+    attrs: {},
+    setAttribute(key, value) { this.attrs[key] = value; },
+  };
+  const toggle = {
+    attrs: {
+      'data-label-to-dark': 'Thème sombre',
+      'data-label-to-light': 'Thème clair',
+    },
+    listeners: {},
+    getAttribute(key) { return this.attrs[key] ?? null; },
+    setAttribute(key, value) { this.attrs[key] = value; },
+    addEventListener(event, callback) { this.listeners[event] = callback; },
+    querySelector(selector) { return selector === '[data-theme-text]' ? text : null; },
+    click() { this.listeners.click(); },
+  };
+  const document = {
+    documentElement: root,
+    querySelector(selector) {
+      if (selector === '[data-theme-toggle]') return toggle;
+      if (selector === 'meta[name="theme-color"]') return meta;
+      return null;
+    },
+  };
+  vm.runInNewContext(read('ui', 'theme.js'), {document});
+
+  assert.equal(root.dataset.theme, 'light');
+  assert.equal(toggle.attrs['aria-pressed'], 'false');
+  assert.equal(toggle.attrs['aria-label'], 'Thème sombre');
+  assert.equal(text.textContent, 'Thème sombre');
+  assert.equal(meta.attrs.content, '#f4f7fb');
+
+  toggle.click();
+  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(toggle.attrs['aria-pressed'], 'true');
+  assert.equal(toggle.attrs['aria-label'], 'Thème clair');
+  assert.equal(text.textContent, 'Thème clair');
+  assert.equal(meta.attrs.content, '#0b1220');
+
+  toggle.click();
+  assert.equal(root.dataset.theme, 'light');
+  assert.equal(toggle.attrs['aria-pressed'], 'false');
+  assert.equal(toggle.attrs['aria-label'], 'Thème sombre');
+  assert.equal(text.textContent, 'Thème sombre');
+  assert.equal(meta.attrs.content, '#f4f7fb');
+});
+
+test('charts.js expose ses agrégations sans DOM et calcule les séries', () => {
+  const window = {};
+  vm.runInNewContext(read('ui', 'charts.js'), {window});
+  const charts = window.LoadflowCharts;
+  assert.ok(charts, 'LoadflowCharts absent sans DOM');
+  assert.equal(typeof charts.aggregate, 'function');
+  assert.equal(typeof charts.sortData, 'function');
+
+  const rows = [
+    {camion: 'TR-104', kg: 10},
+    {camion: 'TR-208', kg: 5.5},
+    {camion: 'TR-104', kg: 4},
+    {camion: 'TR-208', kg: 'n/a'},
+  ];
+  const countSeries = JSON.parse(JSON.stringify(
+    charts.aggregate(rows, 'camion', {field: '', mode: 'count'})
+  ));
+  assert.deepEqual(countSeries, [
+    {label: 'TR-104', value: 2},
+    {label: 'TR-208', value: 2},
+  ]);
+  const sumSeries = JSON.parse(JSON.stringify(
+    charts.aggregate(rows, 'camion', {field: 'kg', mode: 'sum'})
+  ));
+  assert.deepEqual(sumSeries, [
+    {label: 'TR-104', value: 14},
+    {label: 'TR-208', value: 5.5},
+  ]);
+
+  const depart = [
+    {label: '15:10', value: 9},
+    {label: '14:15', value: 1},
+    {label: '14:35', value: 4},
+  ];
+  const sortedDepart = Array.from(
+    charts.sortData(depart, 'depart'),
+    item => item.label
+  );
+  assert.deepEqual(sortedDepart, ['14:15', '14:35', '15:10']);
+
+  const values = [
+    {label: 'B', value: 2},
+    {label: 'A', value: 5},
+    {label: 'C', value: 2},
+  ];
+  const sortedValues = JSON.parse(JSON.stringify(
+    charts.sortData(values, 'camion')
+  ));
+  assert.deepEqual(sortedValues, [
+    {label: 'A', value: 5},
+    {label: 'B', value: 2},
+    {label: 'C', value: 2},
+  ]);
+});
+
+test('Vues 3D par défaut, registre, JSON et constructeur du dashboard', () => {
+  const dashboard = read(config.paths.output, config.paths.dashboard);
+  const flow = read(config.paths.output, config.paths.flow);
+  const count = (pattern, text) => (text.match(pattern) || []).length;
+
+  assert.equal(count(/<button type="button" data-view="3d" aria-pressed="true"/g, dashboard), 4);
+  assert.equal(count(/<div data-view-panel="3d" id="view3d-\d+">/g, dashboard), 4);
+  assert.equal(count(/<div data-view-panel="iso" id="iso-\d+" hidden>/g, dashboard), 4);
+  assert.equal(count(/<div data-view-panel="plan" id="plan-\d+" hidden>/g, dashboard), 4);
+  assert.equal(count(/class="pallet3d /g, dashboard), 16);
+  assert.equal(count(/class="slot3d"/g, dashboard), 32);
+
+  const registry = dashboard.match(/<table class="data-table registry-table">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
+  assert.ok(registry, 'tableau registre absent');
+  assert.equal(count(/<tr>/g, registry[1]), 17);
+
+  const payloadMatch = dashboard.match(/<script type="application\/json" id="chart-data">([\s\S]*?)<\/script>/);
+  assert.ok(payloadMatch, 'JSON chart-data absent');
+  const payload = JSON.parse(payloadMatch[1]);
+  assert.equal(payload.palettes.length, 17);
+  assert.equal(payload.camions.length, 4);
+
+  for (const marker of [
+    'id="chart-builder"',
+    'data-chart-builder',
+    'data-builder-object',
+    'data-builder-dimension',
+    'data-builder-measure',
+    'data-builder-type',
+    'data-builder-filter',
+    'data-builder-title',
+    'data-builder-add',
+    'data-builder-reset',
+    'data-builder-preview',
+    'data-gallery-grid',
+  ]) {
+    assert.ok(dashboard.includes(marker), 'contrôle builder absent : ' + marker);
+  }
+
+  for (const html of [dashboard, flow]) {
+    assert.doesNotMatch(html, /\$boxes|\$content/, 'placeholder non résolu');
+  }
 });
