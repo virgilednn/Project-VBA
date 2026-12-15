@@ -13,3 +13,5 @@ dist/
 build/
 *.log
 private/
+.qwen/
+data/LOADFLOW-test.xlsm
