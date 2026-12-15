@@ -22,11 +22,13 @@ for (const link of document.querySelectorAll('[data-trip-target]')) {
   const trip = link.dataset.tripTarget;
   const button = Array.from(tripButtons).find(item => item.dataset.trip === trip);
   const panel = Array.from(tripPanels).find(item => item.dataset.trip === trip);
+  if (!button || !panel) continue;
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     showTrip(button);
-    panel.querySelector('h2').focus();
+    const heading = panel.querySelector('h2');
+    if (heading) heading.focus();
   });
 }
 

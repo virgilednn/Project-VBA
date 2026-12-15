@@ -253,6 +253,7 @@ main { margin-left: 220px; }
   font: 600 12px var(--mono);
 }
 .plan-slots button[aria-pressed="true"] { color: white; outline: 1px solid white; }
+.plan-slots button[aria-pressed="true"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .scene-note { margin-top: 8px; color: var(--muted); font-size: 11px; }
 .totals {
   display: grid;
