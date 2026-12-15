@@ -23,7 +23,14 @@ class ExcelTests(unittest.TestCase):
         with ZipFile(path) as archive:
             self.assertIsNone(archive.testzip())
             project = archive.read("xl/vbaProject.bin")
-            for name in ("frmAffectation", "frmControle", "modExpedition"):
+            names = (
+                "frmAffectation",
+                "frmControle",
+                "modExpedition",
+                "modInterface",
+                "FeuilPalettes",
+            )
+            for name in names:
                 self.assertIn(name.encode("utf-16le"), project)
 
     def test_cells(self):
@@ -51,3 +58,10 @@ class ExcelTests(unittest.TestCase):
             "<rPh><t>annotation</t></rPh></is></c>"
         )
         self.assertEqual(value(cell, []), "PL-1")
+
+    def test_invalid_shared_string(self):
+        """Refuse un index de chaîne partagée non numérique ou absent."""
+        for raw in ("x", "99"):
+            cell = xml.fromstring(f'<c r="B6" t="s"><v>{raw}</v></c>')
+            with self.assertRaises(ValueError):
+                value(cell, ["PL-001"])

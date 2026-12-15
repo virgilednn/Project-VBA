@@ -87,7 +87,7 @@ class DomainV1Tests(unittest.TestCase):
                 self.assertEqual(actual.soon, expected)
 
     def test_sequence_and_ranks(self):
-        """Accepte les arrêts égaux et signale les rangs troués ou répétés."""
+        """Accepte les arrêts égaux, 3, 2, 2, 1 et les rangs invalides."""
         sample = next(row for row in self.rows if row.truck == "TR-104")
         for reverse, ranks, stops, expected in (
             (True, (1, 2, 3), (3, 3, 1), []),
@@ -96,6 +96,9 @@ class DomainV1Tests(unittest.TestCase):
             (False, (1, 2, 3), (1, 2, 1), ["order"]),
             (True, (1, 1, 3), (3, 3, 1), ["order"]),
             (True, (1, 3, 4), (3, 3, 1), ["order"]),
+            (True, (1, 2, 3, 4), (3, 2, 2, 1), []),
+            (False, (1, 2, 3), (3, 2, 1), ["order"]),
+            (True, (1, 2, 3), (1, 2, 3), ["order"]),
         ):
             with self.subTest(reverse=reverse, ranks=ranks, stops=stops):
                 self.cfg["reverse_delivery"] = reverse
@@ -141,6 +144,57 @@ class DomainV1Tests(unittest.TestCase):
         self.assertEqual(trip.missing, ("PL-008", "PL-009", "PL-099"))
         self.assertEqual(trip.issues, ["absent"])
         self.assertEqual(priority(trip, self.cfg), 1)
+
+    def test_expected_pallets_cleared_when_loaded(self):
+        """Alerte à l'heure du départ puis disparition après chargement."""
+        self.cfg["expected_pallets"] = {"TR-104": ["PL-007", "PL-008"]}
+        self.cfg["clock"] = "14:15"
+        trip = Trip.evaluate("TR-104", self.rows, self.cfg)
+        self.assertEqual(trip.missing, ("PL-007", "PL-008"))
+        self.assertEqual(trip.issues, ["absent"])
+        loaded = [
+            replace(row, loaded=True) if row.code == "PL-007" else row
+            for row in self.rows
+        ]
+        trip = Trip.evaluate("TR-104", loaded, self.cfg)
+        self.assertEqual(trip.missing, ("PL-008",))
+        self.assertEqual(trip.issues, ["absent"])
+        loaded = [
+            replace(row, loaded=True) if row.code == "PL-008" else row
+            for row in loaded
+        ]
+        trip = Trip.evaluate("TR-104", loaded, self.cfg)
+        self.assertEqual((trip.missing, trip.issues), ((), []))
+
+    def test_csv_measure_and_truck_errors(self):
+        """Refuse colonne absente, camion inconnu et mesures invalides."""
+        cases = {
+            HEADER.replace("kg;", ""): "ligne 1.*kg",
+            HEADER + "P;TR-999;1;2;1;1;0\n": "ligne 2.*camion inconnu",
+            HEADER + "P;TR-104;0;2;1;1;0\n": "ligne 2.*kg",
+            HEADER + "P;TR-104;1;-0,5;1;1;0\n": "ligne 2.*m3",
+            HEADER + "P;TR-104;1;NaN;1;1;0\n": "ligne 2.*m3",
+            HEADER + "P;;1;2;0;1;1\n": "ligne 2.*sans camion",
+            HEADER + "P;TR-104;1;2;1;1;2\n": "ligne 2.*loaded",
+        }
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.csv"
+            for content, message in cases.items():
+                with self.subTest(message=message):
+                    path.write_text(content, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        read_rows(path, self.cfg)
+
+    def test_invalid_trip_settings(self):
+        """Refuse une heure de tournée invalide et un manifeste inconnu."""
+        cfg = json.loads(json.dumps(self.cfg))
+        cfg["trips"]["TR-104"][2] = "14:60"
+        with self.assertRaisesRegex(ValueError, "TR-104.*14:60"):
+            validate_config(cfg, "input")
+        cfg = json.loads(json.dumps(self.cfg))
+        cfg["expected_pallets"] = {"TR-999": ["PL-001"]}
+        with self.assertRaisesRegex(ValueError, "inconnue"):
+            validate_config(cfg, "input")
 
     def test_invalid_configuration(self):
         """Refuse les valeurs incompatibles avant toute génération."""
@@ -201,6 +255,37 @@ class DomainV1Tests(unittest.TestCase):
                 self.assertEqual(main([str(config)]), 1)
             self.assertIn("broken.json", stderr.getvalue())
             self.assertIn("line 1", stderr.getvalue())
+
+    def test_cli_rejects_non_object_config(self):
+        """Refuse un JSON valide sans objet de configuration."""
+        with TemporaryDirectory() as folder:
+            config = Path(folder) / "list.json"
+            config.write_text('["trips"]', encoding="utf-8")
+            stderr = io.StringIO()
+            with redirect_stderr(stderr):
+                self.assertEqual(main([str(config)]), 1)
+            self.assertIn("objet JSON", stderr.getvalue())
+
+    def test_ordinary_failure_keeps_previous_pages(self):
+        """Conserve la paire HTML quand la source suivante est invalide."""
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "out"
+            output.mkdir()
+            self.cfg["paths"]["output"] = str(output)
+            keys = ("dashboard", "flow")
+            pages = [output / self.cfg["paths"][k] for k in keys]
+            for key, page in zip(keys, pages, strict=True):
+                page.write_text(key, encoding="utf-8")
+            bad = Path(folder) / "bad.csv"
+            bad.write_text(HEADER + "P;TR-999;1;2;1;1;0\n", encoding="utf-8")
+            self.cfg["paths"]["input"] = str(bad)
+            with self.assertRaisesRegex(ValueError, "camion inconnu"):
+                generate(ROOT, self.cfg)
+            self.assertEqual(
+                [page.read_text(encoding="utf-8") for page in pages],
+                list(keys),
+            )
+            self.assertEqual(set(output.iterdir()), set(pages))
 
     def test_open_uses_configured_destination(self):
         """Ouvre le tableau configuré et gère une demande non honorée."""

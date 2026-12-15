@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -51,6 +52,52 @@ class ProjectTests(unittest.TestCase):
         t = Trip.evaluate("TR-412", self.rows, self.cfg)
         self.assertEqual(t.issues, ["near"])
 
+    def test_capacity_boundaries(self):
+        """Distingue égalité exacte, dépassement isolé et seuil inclus."""
+        limits = self.cfg["types"]["Porteur"]
+        for kg, m3, issues in (
+            (6400, 32, ["near"]),
+            (8000, 24, ["near"]),
+            (6399.99, 24, ["heavy"]),
+            (6400, 23.99, ["large"]),
+            (6399.99, 23.99, ["heavy", "large"]),
+        ):
+            limits.update(kg=kg, m3=m3)
+            t = Trip.evaluate("TR-104", self.rows, self.cfg)
+            self.assertEqual(t.issues, issues)
+        limits.update(kg=8000, m3=32)
+        for warning, issues in (("0,8", ["near"]), ("0,81", [])):
+            self.cfg["warning"] = warning
+            t = Trip.evaluate("TR-104", self.rows, self.cfg)
+            self.assertEqual(t.issues, issues)
+        limits.update(kg=10000, m3=25)
+        for warning, issues in (("0,96", ["near"]), ("0,97", [])):
+            self.cfg["warning"] = warning
+            t = Trip.evaluate("TR-104", self.rows, self.cfg)
+            self.assertEqual(t.issues, issues)
+
+    def test_summary_counts_alert_once(self):
+        """Compte une alerte par camion et exclut les tournées en vigilance."""
+        self.cfg["types"]["Fourgon"].update(kg=3000, m3=10)
+        trips = [
+            Trip.evaluate(k, self.rows, self.cfg) for k in self.cfg["trips"]
+        ]
+        dijon = next(t for t in trips if t.code == "TR-208")
+        self.assertEqual(dijon.issues, ["heavy", "large"])
+        self.assertEqual(
+            summary(trips, self.cfg),
+            dict(average="69 %", issues=2, ready=4, soon=2),
+        )
+        self.cfg["types"]["Fourgon"].update(kg=3000, m3=16)
+        self.cfg["warning"] = "0,79"
+        trips = [
+            Trip.evaluate(k, self.rows, self.cfg) for k in self.cfg["trips"]
+        ]
+        self.assertEqual(
+            summary(trips, self.cfg),
+            dict(average="69 %", issues=3, ready=2, soon=2),
+        )
+
     def test_flow(self):
         """Vérifie les quatre états et la priorité de l'alerte."""
         groups = [
@@ -95,6 +142,58 @@ class ProjectTests(unittest.TestCase):
                 self.assertNotIn("https://", html)
                 self.assertNotIn("$boxes", html)
             self.assertEqual(html.count("<article data-trip="), 4)
+
+    def test_control_order(self):
+        """Classe les contrôles par priorité puis heure de départ."""
+        with TemporaryDirectory() as folder:
+            self.cfg["paths"]["output"] = folder
+            generate(ROOT, self.cfg)
+            page = Path(folder) / self.cfg["paths"]["dashboard"]
+            html = page.read_text(encoding="utf-8")
+        order = re.findall(r'data-trip-target="(\d+)"', html)
+        self.assertEqual(order, ["1", "2", "0", "3"])
+
+    def test_more_than_twelve_pallets(self):
+        """Génère treize palettes sur un camion sans perdre aucun ID."""
+        lines = ["id;truck;kg;m3;rank;stop;loaded\n"]
+        for rank in range(1, 14):
+            stop = max(1, 4 - (rank - 1) // 4)
+            code = f"PL-{100 + rank}"
+            lines.append(f"{code};TR-104;100;1;{rank};{stop};0\n")
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "many.csv"
+            source.write_text("".join(lines), encoding="utf-8")
+            self.cfg["paths"]["input"] = str(source)
+            self.cfg["paths"]["output"] = folder
+            generate(ROOT, self.cfg)
+            dashboard = Path(folder) / self.cfg["paths"]["dashboard"]
+            flow = Path(folder) / self.cfg["paths"]["flow"]
+            dashboard = dashboard.read_text(encoding="utf-8")
+            flow = flow.read_text(encoding="utf-8")
+        for rank in range(1, 14):
+            code = f"PL-{100 + rank}"
+            self.assertIn(code, dashboard)
+            self.assertIn(code, flow)
+        self.assertIn('data-palette-detail="12"', dashboard)
+        self.assertEqual(
+            flow.count('<article class="card" data-flow-card'), 13
+        )
+
+    def test_limit_change_regenerates_views(self):
+        """Relaie la génération après passage de Fourgon à 3 500 kg."""
+        self.cfg["types"]["Fourgon"]["kg"] = 3500
+        with TemporaryDirectory() as folder:
+            self.cfg["paths"]["output"] = folder
+            generate(ROOT, self.cfg)
+            for key in ("dashboard", "flow"):
+                path = Path(folder) / self.cfg["paths"][key]
+                html = path.read_text("utf-8")
+                if key == "dashboard":
+                    self.assertIn("88,3 %", html)
+                self.assertIn("Séquence incorrecte", html)
+                self.assertNotIn(
+                    '<span class="badge bad">Surcharge</span>', html
+                )
 
     def test_export_regenerates_both_views(self):
         """Vérifie une surcharge puis sa disparition après correction."""
