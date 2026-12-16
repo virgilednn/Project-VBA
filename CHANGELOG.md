@@ -4,7 +4,7 @@
 
 - Jeu fictif DistriRhône porté à 82 palettes, 10 tournées et 3 palettes à quai, avec départs passés et à venir, surcharge poids, excès de volume, séquence incorrecte, vigilance et palette manquante au départ.
 - Classeur `LOADFLOW.xlsm`, CSV et `config.json` synchronisés ; tests et documentation réalignés (47 tests Python, 10 tests Node).
-- Mode `--watch` : surveille le CSV ou le classeur, `config.json` et les modèles, puis régénère les pages au changement ; `--reload N` optionnel pour recharger le navigateur. Lecture Excel normalisée contre le bruit flottant.
+- Mode `--watch` : surveille le CSV, le classeur, `config.json` et les modèles, puis régénère les pages au changement ; rechargement navigateur automatique toutes les 2 s par défaut, réglable avec `--reload N` et désactivable avec `--reload 0`. Lecture Excel normalisée contre le bruit flottant.
 
 ## 2026-12-15 • Consolidation P0 et versionnage
 

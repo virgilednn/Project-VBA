@@ -29,6 +29,7 @@ WATCH_ASSETS = (
 )
 POLL_SECONDS = 0.5
 DEBOUNCE_SECONDS = 0.3
+DEFAULT_RELOAD_SECONDS = 2
 
 
 def source_rows(base, cfg, excel):
@@ -132,16 +133,15 @@ def file_signature(path):
         state = path.stat()
     except OSError:
         return None
-    return state.st_mtime_ns, state.st_size
+    return state.st_mtime_ns, state.st_size, state.st_ino
 
 
-def watched_paths(base, cfg, config_path, excel):
-    """Liste les sources et modèles à surveiller pour ce lot."""
+def watched_paths(base, cfg, config_path):
+    """Liste les deux sources, la config et les modèles à surveiller."""
     found = [config_path]
     paths = cfg.get("paths") if isinstance(cfg, dict) else None
     if isinstance(paths, dict):
-        source = "workbook" if excel else "input"
-        for key in (source, *WATCH_ASSETS):
+        for key in ("input", "workbook", *WATCH_ASSETS):
             value = paths.get(key)
             if isinstance(value, str) and value.strip():
                 found.append(base / value)
@@ -156,7 +156,7 @@ def watch_signature(paths):
 def watch(config_path, cfg, *, excel=False, reload=None, label=INVALID_LABEL):
     """Surveille les fichiers et régénère les pages après changement."""
     base = config_path.parent
-    paths = watched_paths(base, cfg, config_path, excel)
+    paths = watched_paths(base, cfg, config_path)
     seen = watch_signature(paths)
     print("Surveillance active — Ctrl+C pour arrêter.", flush=True)
     try:
@@ -169,7 +169,7 @@ def watch(config_path, cfg, *, excel=False, reload=None, label=INVALID_LABEL):
             try:
                 fresh = read_config(config_path)
                 generate(base, fresh, excel=excel, reload=reload)
-                paths = watched_paths(base, fresh, config_path, excel)
+                paths = watched_paths(base, fresh, config_path)
                 seen = watch_signature(paths)
             except (ValueError, KeyError, ArithmeticError, OSError) as exc:
                 print(f"{label} — {exc}", file=sys.stderr)
@@ -199,7 +199,10 @@ def arguments(argv):
         "--watch", action="store_true", help="régénérer à chaque changement"
     )
     parser.add_argument(
-        "--reload", type=int, metavar="S", help="recharger la page (secondes)"
+        "--reload",
+        type=int,
+        metavar="S",
+        help="rechargement navigateur en secondes (0 = désactivé)",
     )
     return parser.parse_args(argv)
 
@@ -216,23 +219,25 @@ def open_dashboard(path):
     return 1
 
 
-def check_reload(args):
-    """Valide l’option de rechargement et son intervalle."""
-    if args.reload is None:
-        return
-    if not args.watch:
-        raise ValueError("--reload nécessite --watch")
-    if not 1 <= args.reload <= 3600:
-        raise ValueError("--reload doit être entre 1 et 3600 secondes")
+def reload_interval(args):
+    """Valide --reload et applique le rechargement par défaut en veille."""
+    if args.reload is not None:
+        if not args.watch:
+            raise ValueError("--reload nécessite --watch")
+        if not 0 <= args.reload <= 3600:
+            raise ValueError("--reload doit être entre 0 et 3600 secondes")
+        return args.reload or None
+    return DEFAULT_RELOAD_SECONDS if args.watch else None
 
 
 def launch(args, cfg, label):
     """Génère une fois ou bascule en surveillance selon les options."""
+    reload = reload_interval(args)
     dashboard = generate(
         args.config.parent,
         cfg,
         excel=args.excel,
-        reload=args.reload,
+        reload=reload,
     )
     if args.watch:
         if args.open:
@@ -241,7 +246,7 @@ def launch(args, cfg, label):
             args.config,
             cfg,
             excel=args.excel,
-            reload=args.reload,
+            reload=reload,
             label=label,
         )
     return open_dashboard(dashboard) if args.open else 0
@@ -252,7 +257,6 @@ def main(argv=None):
     args = arguments(argv)
     label = INVALID_LABEL
     try:
-        check_reload(args)
         cfg = read_config(args.config)
         labels = cfg.get("labels") if isinstance(cfg, dict) else None
         if isinstance(labels, dict) and isinstance(labels.get("invalid"), str):

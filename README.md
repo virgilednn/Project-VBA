@@ -20,7 +20,7 @@ python3 -m loadflow config.json --watch
 python3 -m loadflow config.json --excel --watch
 ```
 
-Le terminal surveille le CSV (ou le classeur avec `--excel`), `config.json` et les modèles `ui/`, puis régénère les deux pages dès qu’un fichier change. Ctrl+C arrête la surveillance. Ajoute `--reload 5` pour que le navigateur se recharge toutes les 5 secondes ; la sélection, les filtres et le thème sont alors réinitialisés, réserve cette option aux démonstrations rapides. Sous Windows, remplace `python3` par `py -3`.
+Le terminal surveille en permanence le CSV, le classeur, `config.json` et les modèles `ui/`, puis régénère les deux pages dès qu’un fichier change. En mode `--watch`, le navigateur se recharge tout seul toutes les 2 secondes ; utilise `--reload 5` pour ralentir ou `--reload 0` pour désactiver ce rechargement. Chaque rechargement réinitialise la sélection, les filtres et le thème ; un ⌘R ou Ctrl+R manuel donne le même résultat. Ctrl+C arrête la surveillance. Sous Windows, remplace `python3` par `py -3`.
 
 ## Ce que tu dois voir
 
@@ -102,7 +102,7 @@ Utilise le point pour les décimales du JSON. Une modification de tournée doit 
 |---|---|
 | No module named loadflow, Can't list, NO TESTS RAN, requirements-dev.lock introuvable | Place le terminal dans le dossier contenant `config.json` et `loadflow/`. |
 | Le fichier HTML n’existe pas | Corrige l’erreur Python affichée, puis relance la génération. |
-| La modification Excel n’apparaît pas | Sauvegarde, exporte le CSV puis régénère, ou utilise explicitement `--excel`. Actualise le navigateur. |
+| La modification Excel n’apparaît pas | Vérifie que la commande `--watch` est toujours ouverte dans le terminal, sauvegarde et exporte, puis attends le rechargement automatique (2 s) ou fais ⌘R / Ctrl+R. |
 | Ligne refusée | Vérifie l’ID, le code camion, les nombres positifs, le rang et la colonne Chargée. Les anciennes pages peuvent encore être présentes. |
 | Le double-clic ne lance pas le formulaire | Essaie la macro OuvrirLOADFLOW dans Excel de bureau. La lecture directe reste disponible pour la démo des calculs. |
 | Ruff introuvable | Installe l’outil de développement avec la commande ci-dessous. |

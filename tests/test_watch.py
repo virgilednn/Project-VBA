@@ -7,9 +7,16 @@ from contextlib import redirect_stderr
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from loadflow.__main__ import generate, main, watch
+from loadflow.__main__ import (
+    generate,
+    main,
+    reload_interval,
+    watch,
+    watched_paths,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = (
@@ -51,6 +58,26 @@ class WatchTests(unittest.TestCase):
             self.assertIn(tag, html)
         for html in plain:
             self.assertNotIn(tag, html)
+
+    def test_reload_default_in_watch_mode(self):
+        """Active le rechargement par défaut en veille, sauf --reload 0."""
+        args = SimpleNamespace(watch=True, reload=None)
+        self.assertEqual(reload_interval(args), 2)
+        args.reload = 0
+        self.assertIsNone(reload_interval(args))
+        args.reload = 5
+        self.assertEqual(reload_interval(args), 5)
+        args.watch = False
+        args.reload = None
+        self.assertIsNone(reload_interval(args))
+
+    def test_watch_observes_both_sources(self):
+        """La veille surveille le CSV et le classeur en même temps."""
+        paths = watched_paths(ROOT, self.cfg, ROOT / "config.json")
+        names = {path.name for path in paths}
+        self.assertIn("expeditions_camions.csv", names)
+        self.assertIn("LOADFLOW.xlsm", names)
+        self.assertIn("config.json", names)
 
     def isolated_config(self, root):
         """Prépare une copie isolée du jeu de données dans un dossier."""
@@ -99,8 +126,8 @@ class WatchTests(unittest.TestCase):
         with redirect_stderr(stderr):
             code = main([str(ROOT / "config.json"), "--reload", "5"])
             bounded = main(
-                [str(ROOT / "config.json"), "--watch", "--reload", "0"]
+                [str(ROOT / "config.json"), "--watch", "--reload", "3601"]
             )
         self.assertEqual((code, bounded), (1, 1))
         self.assertIn("--watch", stderr.getvalue())
-        self.assertIn("entre 1 et 3600", stderr.getvalue())
+        self.assertIn("entre 0 et 3600", stderr.getvalue())
