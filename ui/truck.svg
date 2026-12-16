@@ -1,43 +1,76 @@
-<svg viewBox="0 0 620 300" role="group" aria-label="$preview">
+<svg class="iso-svg" viewBox="0 0 620 300" role="group" aria-label="$preview">
 <defs>
- <pattern id="grid$i" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="#354d6c" stroke-width=".8"/></pattern>
- <radialGradient id="fade$i" cx="49%" cy="55%" r="58%">
-  <stop offset=".4" stop-color="white"/><stop offset="1" stop-color="black"/>
+ <pattern id="grid$i" width="80" height="40" patternUnits="userSpaceOnUse"><path class="iso-grid-line" d="M0 20 40 0 80 20 40 40Z"/></pattern>
+ <radialGradient id="fade$i" cx="49%" cy="52%" r="60%">
+  <stop offset=".45" stop-color="white"/><stop offset="1" stop-color="black"/>
  </radialGradient>
  <mask id="grid-mask$i"><rect width="620" height="300" fill="url(#fade$i)"/></mask>
+ <pattern id="hatch$i" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <path class="iso-hatch-line" d="M0 0v8"/>
+ </pattern>
  <g id="wheel$i" transform="skewY(-16)">
-  <circle cx="-9" cy="-6" r="22" fill="#060d17"/><circle r="22" fill="#101825" stroke="#40536a" stroke-width="2"/>
-  <circle r="13" fill="#8094ab"/><circle r="9" fill="#26364a"/><circle r="4" fill="#a8bfd8"/>
+  <circle cx="-8" cy="-4" r="23" class="iso-wheel-shadow"/>
+  <circle r="22" class="iso-wheel-tire"/>
+  <circle r="16" class="iso-wheel-wall"/>
+  <circle r="12" class="iso-wheel-rim"/>
+  <circle r="7" class="iso-wheel-hub"/>
+  <circle r="2.1" cx="0" cy="-9" class="iso-wheel-bolt"/>
+  <circle r="2.1" cx="8.6" cy="-2.8" class="iso-wheel-bolt"/>
+  <circle r="2.1" cx="5.3" cy="7.3" class="iso-wheel-bolt"/>
+  <circle r="2.1" cx="-5.3" cy="7.3" class="iso-wheel-bolt"/>
+  <circle r="2.1" cx="-8.6" cy="-2.8" class="iso-wheel-bolt"/>
  </g>
- <pattern id="planned$i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1M0 7 7 0M6 8 8 6" fill="none" stroke="#052733" stroke-width="1.5" opacity=".55"/></pattern>
- <g id="slot$i" stroke="#0d2038" stroke-linejoin="round">
- <path d="M0 0 75-22 105-6 30 16Z" fill="currentColor" fill-opacity=".12" stroke="#68839d" stroke-dasharray="4 3"/>
- </g><g id="box$i" stroke="#0d2038" stroke-linejoin="round">
- <path d="M0 -7 75-29 105-13 30 9v6L0 0Z" fill="#b9a17a"/>
- <path d="M30 9 105-13v6L30 15Z" fill="#96754d"/>
- <path d="M0-7V-62L30-46V9Z" fill="currentColor"/>
- <path d="M30 9V-46L105-68V-13Z" fill="currentColor"/>
- <path d="M30 9V-46L105-68V-13Z" fill="#031a38" opacity=".27"/>
- <path d="M0-62 75-84 105-68 30-46Z" fill="currentColor"/>
- <path d="M0-62 75-84 105-68 30-46Z" fill="white" opacity=".26"/>
- <path d="M14-1V-54L89-76M52 2V-52L22-68M84-7V-62L54-78" stroke="#e0faff" opacity=".36" stroke-width="3" fill="none"/>
- <path d="M36-38l12-3v10l-12 3z" fill="#fff" stroke="none"/>
+ <g id="slot$i">
+  <path class="iso-slot-base" d="M0 0 75-22 105-6 30 16Z"/>
+  <path class="iso-slot-mark" d="M52.5-10v14M45.5-3h14"/>
  </g>
- <g id="stripe$i"><path d="M0-62 75-84 105-68 30-46Z" fill="url(#planned$i)"/></g>
 </defs>
-<rect width="620" height="300" fill="url(#grid$i)" mask="url(#grid-mask$i)"/>
-<path d="M40 226 448 108 585 169 170 292Z" fill="#050b13" opacity=".7"/>
-<path d="M46 190 459 70 568 128v22L155 270 46 212Z" fill="#27384c" stroke="#597391"/>
-<path d="M46 190 155 248 568 128v10L155 258 46 200Z" fill="#97aac1"/>
-<path d="M46 190 362 98 471 156 155 248Z" fill="#324960" stroke="#b3cee8"/>
-<path d="M53 207l22 12m49 25 22 12" stroke="#ff805f" stroke-width="5"/>
-<use href="#wheel$i" x="202" y="249"/><use href="#wheel$i" x="250" y="235"/><use href="#wheel$i" x="510" y="159"/>
-<path d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z" fill="#9eb5cf" stroke="#152940"/>
-<path d="M366 26 448 3 544 54 462 78Z" fill="#ecf6ff"/>
-<path d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z" fill="#bed5ed"/>
-<path d="M479 84 538 67 554 101 479 122Z" fill="#142d48"/>
-<path d="M485 88 534 74 542 91 485 108Z" fill="#265277"/>
-<path d="M481 129l14-4" stroke="#152940" stroke-width="4"/>
-<path d="M557 122l9-3" stroke="#fffde0" stroke-width="7"/>
+<rect class="iso-grid" width="620" height="300" fill="url(#grid$i)" mask="url(#grid-mask$i)"/>
+<path class="iso-shadow" d="M38 228 446 112 590 170 176 294Z"/>
+<path class="iso-ground" d="M34 206 448 84 588 146 172 290Z"/>
+<path class="iso-ground-edge" d="M172 290 588 146v8L172 298Z"/>
+<path class="iso-ground-line" d="M34 206 172 290 588 146M172 290 448 84"/>
+<path class="iso-hazard" d="M54 211l24 14m54 31 24 14m58 24 12 7"/>
+<path class="iso-chassis" d="M48 198 362 106 468 162 155 254Z"/>
+<path class="iso-bed-top" d="M46 190 362 98 471 156 155 248Z"/>
+<path class="iso-bed-inner" d="M57 191 361 103 458 154 157 242Z"/>
+<path class="iso-bed-side" d="M46 190 155 248v9L46 199Z"/>
+<path class="iso-bed-side-2" d="M155 248 471 156v9L155 257Z"/>
+<path class="iso-tail" d="M54 197 64 203v7l-10-6z"/>
+<path class="iso-tail" d="M136 241 147 247v7l-11-6z"/>
+<g class="iso-hoops">
+ <path class="iso-hoop" d="M48 190V102L157 160V248"/>
+ <path class="iso-hoop" d="M150 160V72L259 130V218"/>
+ <path class="iso-hoop" d="M255 130V42L364 100V188"/>
+ <path class="iso-hoop" d="M362 98V10L471 68V156"/>
+</g>
+<use href="#wheel$i" x="202" y="249"/>
+<use href="#wheel$i" x="250" y="235"/>
+<use href="#wheel$i" x="510" y="159"/>
+<g class="iso-cab">
+ <path class="iso-cab-body" d="M366 98V26L448 3 530 46 565 99 568 133 538 142Q516 105 481 158L464 163Z"/>
+ <path class="iso-cab-body-lo" d="M366 86 464 151 481 146 366 78Z"/>
+ <path class="iso-cab-roof" d="M366 26 448 3 544 54 462 78Z"/>
+ <path class="iso-cab-roof-line" d="M378 29 448 11 531 53 465 74"/>
+ <path class="iso-cab-side" d="M462 78 544 54 565 99 568 133 538 142Q516 105 481 158L462 163Z"/>
+ <path class="iso-cab-side-lo" d="M466 157 484 151Q516 110 538 136L563 130 568 133 538 142Q516 105 481 158L462 163Z"/>
+ <path class="iso-cab-glass" d="M479 84 538 67 554 101 479 122Z"/>
+ <path class="iso-cab-glass-hi" d="M485 88 534 74 542 91 485 108Z"/>
+ <path class="iso-cab-sheen" d="M491 91 503 87 497 106 487 109Z"/>
+ <path class="iso-cab-sheen" d="M516 82 524 80 518 98 510 100Z"/>
+ <path class="iso-cab-line" d="M511 78 526 136"/>
+ <path class="iso-cab-line" d="M487 117 540 101"/>
+ <path class="iso-cab-handle" d="M481 129l14-4"/>
+ <path class="iso-cab-grille" d="M516 137l28-8M518 142l26-8M520 147l22-7"/>
+ <path class="iso-cab-bumper" d="M480 160 536 145 565 137 568 142 536 151 481 166Z"/>
+ <path class="iso-cab-mirror-arm" d="M548 83l13-3"/>
+ <rect class="iso-cab-mirror" x="558" y="75" width="9" height="12" rx="2" transform="rotate(-16 562 81)"/>
+ <ellipse class="iso-cab-lamp" cx="557" cy="122" rx="6" ry="4" transform="rotate(-16 557 122)"/>
+ <circle class="iso-cab-marker" cx="468" cy="17" r="2"/>
+ <circle class="iso-cab-marker" cx="491" cy="28" r="2"/>
+ <circle class="iso-cab-marker" cx="514" cy="39" r="2"/>
+</g>
+<g class="iso-layer">
 $boxes
+</g>
 </svg>

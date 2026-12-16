@@ -67,6 +67,36 @@ LIVE_RELOAD_JS = (
     "addEventListener('focus',function(){"
     "if(away)setTimeout(function(){location.reload()},1000)});"
 )
+ISO_BOX_BASE = (
+    '<path class="iso-wood-base" '
+    'd="M0 -7 75-29 105-13 30 9v6L0 0Z"/>'
+    '<path class="iso-wood-side" d="M30 9 105-13v6L30 15Z"/>'
+)
+ISO_BOX_FACES = (
+    '<path class="iso-box-left" d="M0 -7V-62L30-46V9Z"/>'
+    '<path class="iso-box-right" d="M30 9V-46L105-68V-13Z"/>'
+    '<path class="iso-box-shade" d="M30 9V-46L105-68V-13Z"/>'
+    '<path class="iso-box-top" d="M0 -62 75-84 105-68 30-46Z"/>'
+)
+ISO_BOX_DETAILS = (
+    '<path class="iso-box-sheen" d="M4 -60 12 -57 12 7 4 4Z"/>'
+    '<path class="iso-box-sheen" d="M41 -49 56 -54 56 1 41 6Z"/>'
+    '<path class="iso-box-plank" '
+    'd="M10 -56.7 85 -78.7M20 -51.3 95 -73.3"/>'
+    '<path class="iso-box-strap" '
+    'd="M14 -1V-54L89 -76M52 2V-52L22 -68M84 -7V-62L54 -78"/>'
+    '<path class="iso-box-label" d="M35 -40 51 -44 51 -31 35 -27Z"/>'
+    '<path class="iso-box-barcode" '
+    'd="M38 -37v7M41 -38v7M44 -39v7M47 -40v6"/>'
+)
+ISO_BOX_HATCH = (
+    '<path class="iso-hatch-overlay" fill="url(#hatch{i})" '
+    'd="M0 -7V-62L30-46V9Z"/>'
+    '<path class="iso-hatch-overlay" fill="url(#hatch{i})" '
+    'd="M30 9V-46L105-68V-13Z"/>'
+    '<path class="iso-hatch-overlay" fill="url(#hatch{i})" '
+    'd="M0 -62 75-84 105-68 30-46Z"/>'
+)
 
 
 def option(value, label):
@@ -115,27 +145,37 @@ class Renderer:
             + "</span>"
         )
 
+    def iso_box(self, i, state, code):
+        """Dessine une palette isométrique avec code et hachures prévues."""
+        text = (
+            f'<text class="iso-box-code" x="52" y="-61" '
+            f'text-anchor="middle">{safe(code)}</text>'
+        )
+        parts = ISO_BOX_BASE + ISO_BOX_FACES + ISO_BOX_DETAILS + text
+        if state == "planned":
+            parts += ISO_BOX_HATCH.format(i=i)
+        return parts
+
     def scene_slot(self, i, n, p):
         """Positionne une palette ou une place du schéma isométrique."""
         x = 50 + (3 - n // 3) * 79 + n % 3 * 35
         y = 189 - (3 - n // 3) * 23 + n % 3 * 19
         label = self.labels["free"]
-        state, shape, palette = "free", "slot", ' aria-hidden="true"'
-        stripe = ""
+        state, attrs = "free", ' aria-hidden="true"'
+        body = f'<use href="#slot{i}" x="{x}" y="{y}"/>'
         if p:
-            state, shape = self.palette_state(p), "box"
+            state = self.palette_state(p)
             label = f"{safe(p.code)} · {self.labels[state]}"
-            palette = (
+            attrs = (
                 f' data-scene-palette="{n}" role="button" tabindex="0"'
                 f' aria-label="{label}" aria-controls="details-{i}"'
                 f' aria-pressed="{str(n == 0).lower()}"'
             )
-            if state == "planned":
-                stripe = f'<use href="#stripe{i}" x="{x}" y="{y}"/>'
-        return (
-            f'<g class="{state}"{palette}><title>{label}</title>'
-            f'<use href="#{shape}{i}" x="{x}" y="{y}"/>{stripe}</g>'
-        )
+            body = (
+                f'<g transform="translate({x} {y})">'
+                f"{self.iso_box(i, state, p.code)}</g>"
+            )
+        return f'<g class="{state}"{attrs}><title>{label}</title>{body}</g>'
 
     def scene(self, i, t):
         """Affiche douze places indicatives du fond vers la porte."""
@@ -221,17 +261,71 @@ class Renderer:
             f"data-3d-reset>{labels['reset_view']}</button></div></div>"
         )
 
+    def scene3d_undercarriage(self):
+        """Dessine l'ombre, le châssis, le pare-chocs et les roues."""
+        rails = "".join(
+            f'<span class="truck3d-rail truck3d-rail-{side}" '
+            'aria-hidden="true"></span>'
+            for side in ("left", "right")
+        )
+        wheels = "".join(
+            f'<span class="truck3d-wheel truck3d-wheel-{side} '
+            f'truck3d-wheel-{axle}" aria-hidden="true"></span>'
+            for side in ("left", "right")
+            for axle in ("front", "rear")
+        )
+        axles = "".join(
+            f'<span class="truck3d-axle truck3d-axle-{axle}" '
+            'aria-hidden="true"></span>'
+            for axle in ("front", "rear")
+        )
+        return (
+            '<div class="truck3d-ground" aria-hidden="true"></div>'
+            f'<div class="truck3d-chassis" aria-hidden="true">{rails}'
+            '<span class="truck3d-bumper" aria-hidden="true"></span></div>'
+            '<div class="truck3d-wheels" aria-hidden="true">'
+            f"{wheels}{axles}</div>"
+        )
+
+    def scene3d_arches(self):
+        """Place les arceaux de la caisse au-dessus des palettes."""
+        depths = (-145, -72, 0, 72, 145)
+        arches = "".join(
+            f'<span class="truck3d-arch" style="--az:{z}px"></span>'
+            for z in depths
+        )
+        return f'<div class="truck3d-arches" aria-hidden="true">{arches}</div>'
+
+    def scene3d_cab(self):
+        """Compose la cabine : vitrage, calandre, phares, rétroviseurs."""
+        return (
+            '<div class="truck3d-cab" aria-hidden="true">'
+            '<span class="cab-roof"></span>'
+            '<span class="cab-side cab-side-left"></span>'
+            '<span class="cab-side cab-side-right"></span>'
+            '<span class="cab-windshield"></span>'
+            '<span class="cab-grille"></span>'
+            '<span class="cab-lamp cab-lamp-left"></span>'
+            '<span class="cab-lamp cab-lamp-right"></span>'
+            '<span class="cab-bumper"></span>'
+            '<span class="cab-mirror cab-mirror-left"></span>'
+            '<span class="cab-mirror cab-mirror-right"></span>'
+            f'<span class="cab-label">{self.labels["cab"]}</span>'
+            "</div>"
+        )
+
     def scene3d_truck(self, slots):
-        """Assemble le volume du camion et ses emplacements."""
+        """Assemble le camion détaillé, la caisse et ses emplacements."""
         shell = "".join(
             f'<div class="truck3d-face truck3d-{k}" aria-hidden="true"></div>'
-            for k in ("floor", "back", "left", "right")
+            for k in ("floor", "back", "front", "left", "right")
         )
-        cab = (
-            '<div class="truck3d-cab" aria-hidden="true">'
-            f"<span>{self.labels['cab']}</span></div>"
+        return (
+            '<div class="truck3d">'
+            f"{self.scene3d_undercarriage()}{shell}"
+            f"{self.scene3d_arches()}{self.scene3d_cab()}"
+            f"{slots}</div>"
         )
-        return f'<div class="truck3d">{shell}{cab}{slots}</div>'
 
     def scene3d(self, i, t):
         """Compose la scène 3D du camion et ses douze emplacements."""

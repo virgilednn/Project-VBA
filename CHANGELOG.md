@@ -4,6 +4,7 @@
 
 - Logo LOADFLOW retravaillé et emplacement dédié au logo de l’ENIM dans la barre latérale, intégré en data URI pour les pages hors connexion.
 - Recherche et filtres du flux conservés dans le fragment d’URL après rechargement automatique, sans stockage navigateur.
+- Refonte de la scène 3D (châssis, roues, cabine détaillée, caisse, palettes réalistes) et de la vue isométrique, désormais alignée sur les thèmes clair et sombre.
 
 ## 2026-12-16 • Jeu de données d’entreprise réaliste
 

@@ -37,8 +37,8 @@
   --chart-6: #7c3aed;
   --shadow: 0 1px 2px rgb(15 23 42 / .04), 0 18px 40px -24px rgb(30 64 175 / .28);
   --on-accent: #ffffff;
-  --viewport-bg: radial-gradient(ellipse at 50% 45%, #203a5c 0%, #0c1728 78%);
-  --viewport-line: #dbe6f5;
+  --viewport-bg: radial-gradient(ellipse at 52% 38%, #ffffff 0%, #eaf1fb 58%, #dde7f5 100%);
+  --viewport-line: #d5e1f0;
   --focus-light: #ffffff;
   --focus-dark: #0b1220;
   --ring: 0 0 0 6px var(--focus-dark);
@@ -638,7 +638,7 @@ footer code { font-size: 11px; }
   border-radius: 13px;
   overflow: hidden;
   background: var(--viewport-bg);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .04);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel) 50%, transparent);
 }
 .scene [data-view-panel="table"] { padding: 0 10px; }
 .scene [data-view-panel="table"] .palette-table-wrap { margin-block: 10px; }
@@ -647,11 +647,11 @@ footer code { font-size: 11px; }
 .scene svg [role="button"] { cursor: pointer; }
 .scene svg [role="button"]:hover,
 .scene svg [role="button"][aria-pressed="true"] {
-  filter: drop-shadow(0 0 4px rgb(220 239 255 / .95));
+  filter: drop-shadow(0 0 4px var(--iso-select-glow, rgb(37 99 235 / .6)));
 }
 .scene svg [role="button"]:focus-visible {
   outline: 3px solid var(--focus-light);
-  outline-offset: 1px;
+  outline-offset: 2px;
   filter: drop-shadow(0 0 2px var(--focus-dark)) drop-shadow(0 0 5px var(--focus-dark));
 }
 
@@ -1566,101 +1566,197 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   }
 }
 </style>
-  <style>/* LOADFLOW — vue 3D CSS du chargement camion (hors-ligne, sans dépendance) */
+  <style>/* LOADFLOW — scènes 3D et isométrique du chargement (hors-ligne) */
 
-.scene3d {
-  /* Géométrie : boîte 60 x 64 x 72, pas 66 (X) et 72 (Z) */
+.scene3d,
+.scene [data-view-panel="iso"] {
+  /* Géométrie : caisse 210 x 300, plancher à y = 170, pas 66 (X) et 72 (Z) */
   --s3d-w: 60px;
   --s3d-h: 72px;
   --s3d-d: 64px;
   --s3d-fit: 1;
   --s3d-text: var(--text, #0f172a);
-  --s3d-muted: var(--muted, #64748b);
+  --s3d-muted: var(--muted, #55657c);
   --s3d-line: var(--line, #dfe7f2);
   --s3d-blue: var(--blue, #2563eb);
   --s3d-cyan: var(--cyan, #0891b2);
   --s3d-panel: var(--panel, #ffffff);
-  --s3d-surface: var(--surface, #eef2f8);
-  --s3d-wall-line: color-mix(in srgb, var(--s3d-blue) 34%, transparent);
+  --s3d-surface: var(--surface, #eef3fa);
   --s3d-view-bg:
-    radial-gradient(ellipse 68% 52% at 50% 46%, color-mix(in srgb, var(--s3d-blue) 13%, transparent), transparent 72%),
-    radial-gradient(ellipse 56% 26% at 50% 80%, rgb(15 23 42 / .16), transparent 74%);
+    radial-gradient(ellipse 64% 48% at 52% 34%, color-mix(in srgb, var(--s3d-blue) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 68% 24% at 50% 84%, color-mix(in srgb, var(--s3d-text) 13%, transparent), transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--s3d-surface) 55%, #ffffff), var(--s3d-surface));
 
   /* Palettes prévues : fonds opaques thémés, contraste ≥ 4.5:1 */
   --s3d-planned-bg: #e3f4f8;
   --s3d-planned-top-bg: #d9eef4;
   --s3d-planned-bottom-bg: #cfe9f0;
-  --s3d-planned-stripe: rgb(8 145 178 / .16);
+  --s3d-planned-stripe: rgb(8 145 178 / .18);
   --s3d-planned-stripe-soft: rgb(7 94 115 / .08);
   --s3d-planned-text: #075e73;
   --s3d-planned-edge: #0e7490;
   --s3d-planned-top-edge: #0b6a82;
-  --s3d-planned-glow: rgb(8 145 178 / .45);
+  --s3d-planned-glow: rgb(8 145 178 / .42);
+  --s3d-planned-strap: rgb(7 94 115 / .24);
+  --s3d-planned-sheen: rgb(255 255 255 / .5);
 
   /* Palettes chargées : bleu assombri pour blanc ≥ 4.5:1 */
-  --s3d-loaded-top: #2a62cc;
+  --s3d-loaded-top: #2f6ddb;
   --s3d-loaded-mid: #2456b4;
-  --s3d-loaded-bottom: #173f92;
-  --s3d-loaded-side: #2a62cc;
-  --s3d-loaded-side-2: #1b47a4;
+  --s3d-loaded-bottom: #16398a;
+  --s3d-loaded-side: #3170e0;
+  --s3d-loaded-side-2: #1c469f;
   --s3d-loaded-text: #f8fbff;
-  --s3d-loaded-edge: rgb(191 219 254 / .72);
+  --s3d-loaded-edge: rgb(219 234 254 / .8);
   --s3d-loaded-inner-edge: rgb(255 255 255 / .55);
-  --s3d-loaded-glow: rgb(96 165 250 / .6);
-  --s3d-wood-1: #f0d7ab;
-  --s3d-wood-2: #dcb87f;
-  --s3d-wood-3: #bf955e;
-  --s3d-wood-4: #8f6a3e;
-  --s3d-wood-5: #6d4d28;
+  --s3d-loaded-glow: rgb(59 130 246 / .55);
+  --s3d-loaded-strap: rgb(255 255 255 / .3);
+  --s3d-loaded-sheen: rgb(255 255 255 / .26);
+  --s3d-wood-1: #f2d9ae;
+  --s3d-wood-2: #dfbc83;
+  --s3d-wood-3: #c39a63;
+  --s3d-wood-4: #946d40;
+  --s3d-wood-5: #6b4a25;
   --s3d-wood-text: #3d2a12;
   --s3d-wood-grain: rgb(122 75 32 / .16);
 
-  /* Plancher, parois */
-  --s3d-floor-border: color-mix(in srgb, var(--s3d-blue) 38%, var(--s3d-line));
-  --s3d-floor-a: color-mix(in srgb, var(--s3d-blue) 15%, var(--s3d-surface));
-  --s3d-floor-b: var(--s3d-surface);
-  --s3d-floor-line: color-mix(in srgb, var(--s3d-text) 13%, transparent);
-  --s3d-floor-inset: color-mix(in srgb, var(--s3d-panel) 42%, transparent);
-  --s3d-floor-glow: color-mix(in srgb, var(--s3d-blue) 14%, transparent);
-  --s3d-wall-border: color-mix(in srgb, var(--s3d-blue) 34%, transparent);
-  --s3d-wall-a: color-mix(in srgb, var(--s3d-blue) 17%, transparent);
-  --s3d-wall-b: color-mix(in srgb, var(--s3d-cyan) 5%, transparent);
-  --s3d-wall-inner: color-mix(in srgb, #ffffff 14%, transparent);
+  /* Plancher, parois, arceaux et porte */
+  --s3d-floor-border: color-mix(in srgb, var(--s3d-blue) 40%, var(--s3d-line));
+  --s3d-floor-a: color-mix(in srgb, var(--s3d-blue) 14%, var(--s3d-surface));
+  --s3d-floor-b: color-mix(in srgb, #ffffff 55%, var(--s3d-surface));
+  --s3d-floor-line: color-mix(in srgb, var(--s3d-text) 12%, transparent);
+  --s3d-floor-inset: color-mix(in srgb, var(--s3d-panel) 48%, transparent);
+  --s3d-floor-glow: color-mix(in srgb, var(--s3d-blue) 12%, transparent);
+  --s3d-wall-border: color-mix(in srgb, var(--s3d-blue) 36%, transparent);
+  --s3d-wall-a: color-mix(in srgb, var(--s3d-blue) 12%, transparent);
+  --s3d-wall-b: color-mix(in srgb, var(--s3d-cyan) 4%, transparent);
+  --s3d-wall-rib: color-mix(in srgb, var(--s3d-blue) 18%, transparent);
+  --s3d-wall-inner: color-mix(in srgb, #ffffff 22%, transparent);
+  --s3d-frame: color-mix(in srgb, var(--s3d-blue) 42%, #64748b);
+  --s3d-door-shutter-hi: #93aacb;
+  --s3d-door-shutter-lo: #5d769c;
+  --s3d-arch: color-mix(in srgb, var(--s3d-blue) 38%, #64748b);
+  --s3d-arch-hi: color-mix(in srgb, #ffffff 42%, transparent);
+
+  /* Châssis, roues, ombre */
+  --s3d-chassis-hi: #64748b;
+  --s3d-chassis-mid: #475569;
+  --s3d-chassis-lo: #1e293b;
+  --s3d-chassis-edge: #94a3b8;
+  --s3d-tail-lamp: #ef4444;
+  --s3d-tail-lamp-glow: rgb(248 113 113 / .55);
+  --s3d-wheel-edge: #0b1220;
+  --s3d-wheel-tire: #111827;
+  --s3d-wheel-tread: #1f2937;
+  --s3d-wheel-sidewall: #0b1220;
+  --s3d-wheel-rim: #cbd5e1;
+  --s3d-wheel-rim-shade: #94a3b8;
+  --s3d-wheel-hub: #64748b;
+  --s3d-wheel-bolt: #e2e8f0;
+  --s3d-ground-shadow: rgb(15 23 42 / .26);
 
   /* Cabine */
-  --s3d-cab-border: #5b8fd6;
-  --s3d-cab-bg: #b9d4f7;
-  --s3d-cab-lamp: #fff6c9;
-  --s3d-cab-glass-1: rgb(15 32 64 / .9);
-  --s3d-cab-glass-2: rgb(37 99 235 / .55);
-  --s3d-cab-hi: #eef5fe;
-  --s3d-cab-mid: #c3daf8;
-  --s3d-cab-lo: #8bb8ee;
-  --s3d-cab-side-hi: #c6ddfa;
-  --s3d-cab-side-mid: #7fb0ea;
-  --s3d-cab-side-lo: #5f96dd;
-  --s3d-cab-roof-hi: #f4f9ff;
-  --s3d-cab-roof-mid: #c9dffb;
-  --s3d-cab-roof-lo: #a9cbf5;
-  --s3d-cab-roof-border: #6f9fdc;
-  --s3d-cab-text: #1b3a68;
-  --s3d-cab-shadow: rgb(15 23 42 / .22);
-  --s3d-cab-inner: rgb(255 255 255 / .4);
-  --s3d-cab-roof-inner: rgb(255 255 255 / .45);
-  --s3d-cab-side-inner: rgb(255 255 255 / .34);
+  --s3d-cab-border: #4f7fc4;
+  --s3d-cab-bg: #c3daf8;
+  --s3d-cab-lamp: #fff4bd;
+  --s3d-cab-lamp-edge: #f59e0b;
+  --s3d-cab-lamp-glow: rgb(250 204 21 / .55);
+  --s3d-cab-glass-1: rgb(15 32 64 / .94);
+  --s3d-cab-glass-2: rgb(37 99 235 / .52);
+  --s3d-cab-glass-edge: #0f2440;
+  --s3d-cab-hi: #f4f9ff;
+  --s3d-cab-mid: #c9dffb;
+  --s3d-cab-lo: #9cc3f0;
+  --s3d-cab-side-hi: #d5e7fc;
+  --s3d-cab-side-mid: #9bc2ef;
+  --s3d-cab-side-lo: #6f9fdf;
+  --s3d-cab-roof-hi: #f8fbff;
+  --s3d-cab-roof-mid: #d7e8fc;
+  --s3d-cab-roof-lo: #b6d4f6;
+  --s3d-cab-roof-border: #5f8fd0;
+  --s3d-cab-text: #17365f;
+  --s3d-cab-shadow: rgb(15 23 42 / .24);
+  --s3d-cab-inner: rgb(255 255 255 / .5);
+  --s3d-cab-roof-inner: rgb(255 255 255 / .55);
+  --s3d-cab-side-inner: rgb(255 255 255 / .38);
+  --s3d-cab-grille: #1e293b;
+  --s3d-cab-grille-hi: #475569;
+  --s3d-cab-grille-edge: #0f172a;
+  --s3d-cab-bumper-hi: #dbe5f1;
+  --s3d-cab-bumper-mid: #b9c8dc;
+  --s3d-cab-bumper-lo: #8496b2;
+  --s3d-cab-bumper-edge: #5e718f;
+  --s3d-cab-plate: #f8fafc;
+  --s3d-cab-plate-text: #1e293b;
+  --s3d-cab-mirror-hi: #e2edfb;
+  --s3d-cab-mirror-lo: #9db9dd;
+  --s3d-cab-marker: #fbbf24;
+  --s3d-cab-seam: color-mix(in srgb, #0f172a 22%, transparent);
+  --s3d-cab-glass-sheen: rgb(255 255 255 / .32);
 
-  /* Anneau de focus double, lisible sur fonds clairs et sombres */
+  /* Sélection et focus : double contraste clair / sombre */
+  --s3d-select-inner: #ffffff;
+  --s3d-select-outer: #0b1220;
   --s3d-focus-inner: #ffffff;
   --s3d-focus-outer: #0b1220;
 
-  position: relative;
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  margin-top: 12px;
+  /* Vue isométrique */
+  --iso-grid-line: color-mix(in srgb, var(--s3d-blue) 16%, transparent);
+  --iso-shadow: rgb(15 23 42 / .18);
+  --iso-ground: color-mix(in srgb, var(--s3d-blue) 8%, var(--s3d-surface));
+  --iso-ground-edge: color-mix(in srgb, var(--s3d-blue) 18%, var(--s3d-line));
+  --iso-ground-line: color-mix(in srgb, var(--s3d-text) 8%, transparent);
+  --iso-hazard: #f59e0b;
+  --iso-chassis: #334155;
+  --iso-chassis-hi: #64748b;
+  --iso-chassis-lo: #1e293b;
+  --iso-bed-top: color-mix(in srgb, var(--s3d-blue) 10%, #f8fafc);
+  --iso-bed-inner: color-mix(in srgb, var(--s3d-blue) 6%, #ffffff);
+  --iso-bed-side: #b8cce7;
+  --iso-bed-side-2: #98b4d8;
+  --iso-bed-edge: #6d8fbf;
+  --iso-bed-line: color-mix(in srgb, var(--s3d-blue) 22%, transparent);
+  --iso-hoop: #5f82b5;
+  --iso-hoop-hi: rgb(255 255 255 / .6);
+  --iso-wheel-shadow: rgb(15 23 42 / .28);
+  --iso-wheel-tire: #111827;
+  --iso-wheel-wall: #1f2937;
+  --iso-wheel-rim: #cbd5e1;
+  --iso-wheel-hub: #64748b;
+  --iso-wheel-bolt: #e2e8f0;
+  --iso-wheel-stroke: #0b1220;
+  --iso-cab-body: #9eb5cf;
+  --iso-cab-body-lo: #7f98b8;
+  --iso-cab-roof: #ecf6ff;
+  --iso-cab-roof-edge: #8aa8cc;
+  --iso-cab-side: #bed5ed;
+  --iso-cab-side-lo: #a4c0e2;
+  --iso-cab-glass: #142d48;
+  --iso-cab-glass-hi: #265277;
+  --iso-cab-trim: #152940;
+  --iso-cab-lamp: #fff3b0;
+  --iso-cab-lamp-glow: rgb(250 204 21 / .6);
+  --iso-cab-tail: #ef4444;
+  --iso-cab-mirror: #cfe0f5;
+  --iso-cab-mirror-edge: #34557f;
+  --iso-cab-line: color-mix(in srgb, #152940 45%, transparent);
+  --iso-cab-sheen: rgb(255 255 255 / .45);
+  --iso-slot-fill: color-mix(in srgb, var(--s3d-blue) 6%, transparent);
+  --iso-slot-stroke: color-mix(in srgb, var(--s3d-text) 34%, transparent);
+  --iso-slot-mark: color-mix(in srgb, var(--s3d-text) 26%, transparent);
+  --iso-select-stroke: #0b1220;
+  --iso-select-glow: rgb(37 99 235 / .55);
+  --iso-focus-stroke: #0b1220;
+  --iso-hatch: color-mix(in srgb, var(--s3d-cyan) 42%, transparent);
 }
 
-[data-theme="dark"] .scene3d {
+[data-theme="dark"] .scene3d,
+[data-theme="dark"] .scene [data-view-panel="iso"] {
+  --s3d-view-bg:
+    radial-gradient(ellipse 64% 48% at 52% 34%, color-mix(in srgb, #78afff 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 68% 24% at 50% 84%, rgb(0 0 0 / .5), transparent 74%),
+    linear-gradient(180deg, #131d2d, #0d1420);
+
   --s3d-planned-bg: #10323b;
   --s3d-planned-top-bg: #0d2a32;
   --s3d-planned-bottom-bg: #0b242b;
@@ -1670,16 +1766,20 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   --s3d-planned-edge: #37d8ec;
   --s3d-planned-top-edge: #59deef;
   --s3d-planned-glow: rgb(55 216 236 / .5);
+  --s3d-planned-strap: rgb(89 222 239 / .24);
+  --s3d-planned-sheen: rgb(255 255 255 / .12);
 
-  --s3d-loaded-top: #1f4fa8;
-  --s3d-loaded-mid: #1a4496;
-  --s3d-loaded-bottom: #123576;
-  --s3d-loaded-side: #1f4fa8;
-  --s3d-loaded-side-2: #143b85;
+  --s3d-loaded-top: #2459b8;
+  --s3d-loaded-mid: #1c4699;
+  --s3d-loaded-bottom: #12316e;
+  --s3d-loaded-side: #2459b8;
+  --s3d-loaded-side-2: #173e87;
   --s3d-loaded-text: #f4f9ff;
-  --s3d-loaded-edge: rgb(147 197 253 / .62);
-  --s3d-loaded-inner-edge: rgb(255 255 255 / .25);
-  --s3d-loaded-glow: rgb(96 165 250 / .5);
+  --s3d-loaded-edge: rgb(147 197 253 / .66);
+  --s3d-loaded-inner-edge: rgb(255 255 255 / .28);
+  --s3d-loaded-glow: rgb(96 165 250 / .55);
+  --s3d-loaded-strap: rgb(255 255 255 / .2);
+  --s3d-loaded-sheen: rgb(255 255 255 / .16);
   --s3d-wood-1: #3b2c1b;
   --s3d-wood-2: #2f2215;
   --s3d-wood-3: #241a10;
@@ -1695,30 +1795,191 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   --s3d-floor-inset: color-mix(in srgb, #111927 55%, transparent);
   --s3d-floor-glow: color-mix(in srgb, #78afff 16%, transparent);
   --s3d-wall-border: color-mix(in srgb, #78afff 36%, transparent);
-  --s3d-wall-a: color-mix(in srgb, #78afff 20%, transparent);
+  --s3d-wall-a: color-mix(in srgb, #78afff 18%, transparent);
   --s3d-wall-b: color-mix(in srgb, #37d8ec 7%, transparent);
+  --s3d-wall-rib: color-mix(in srgb, #78afff 22%, transparent);
   --s3d-wall-inner: color-mix(in srgb, #ffffff 10%, transparent);
+  --s3d-frame: color-mix(in srgb, #78afff 42%, #64748b);
+  --s3d-door-shutter-hi: #3d567a;
+  --s3d-door-shutter-lo: #223550;
+  --s3d-arch: color-mix(in srgb, #78afff 38%, #64748b);
+  --s3d-arch-hi: color-mix(in srgb, #ffffff 20%, transparent);
+
+  --s3d-chassis-hi: #475569;
+  --s3d-chassis-mid: #334155;
+  --s3d-chassis-lo: #0b1220;
+  --s3d-chassis-edge: #64748b;
+  --s3d-tail-lamp: #f87171;
+  --s3d-tail-lamp-glow: rgb(248 113 113 / .45);
+  --s3d-wheel-edge: #000000;
+  --s3d-wheel-tire: #0b1220;
+  --s3d-wheel-tread: #1e293b;
+  --s3d-wheel-sidewall: #050912;
+  --s3d-wheel-rim: #94a3b8;
+  --s3d-wheel-rim-shade: #64748b;
+  --s3d-wheel-hub: #475569;
+  --s3d-wheel-bolt: #cbd5e1;
+  --s3d-ground-shadow: rgb(0 0 0 / .55);
 
   --s3d-cab-border: #4b79b8;
   --s3d-cab-bg: #1b2e4a;
   --s3d-cab-lamp: #ffe9a8;
-  --s3d-cab-glass-1: rgb(3 10 24 / .9);
+  --s3d-cab-lamp-edge: #d97706;
+  --s3d-cab-lamp-glow: rgb(251 191 36 / .45);
+  --s3d-cab-glass-1: rgb(3 10 24 / .94);
   --s3d-cab-glass-2: rgb(120 175 255 / .35);
-  --s3d-cab-hi: #2d4d7d;
-  --s3d-cab-mid: #1f3a61;
-  --s3d-cab-lo: #152a47;
-  --s3d-cab-side-hi: #29497a;
-  --s3d-cab-side-mid: #1c3a63;
-  --s3d-cab-side-lo: #142b4a;
-  --s3d-cab-roof-hi: #2b4c7c;
-  --s3d-cab-roof-mid: #1d3a60;
-  --s3d-cab-roof-lo: #152c4a;
+  --s3d-cab-glass-edge: #0a1830;
+  --s3d-cab-hi: #35598c;
+  --s3d-cab-mid: #25466f;
+  --s3d-cab-lo: #183253;
+  --s3d-cab-side-hi: #2f5285;
+  --s3d-cab-side-mid: #213f69;
+  --s3d-cab-side-lo: #16304e;
+  --s3d-cab-roof-hi: #34598b;
+  --s3d-cab-roof-mid: #24456e;
+  --s3d-cab-roof-lo: #1a3354;
   --s3d-cab-roof-border: #3f6ca8;
   --s3d-cab-text: #dbeafe;
   --s3d-cab-shadow: rgb(0 0 0 / .55);
   --s3d-cab-inner: rgb(255 255 255 / .12);
   --s3d-cab-roof-inner: rgb(255 255 255 / .14);
   --s3d-cab-side-inner: rgb(255 255 255 / .1);
+  --s3d-cab-grille: #0b1220;
+  --s3d-cab-grille-hi: #334155;
+  --s3d-cab-grille-edge: #020617;
+  --s3d-cab-bumper-hi: #3b5375;
+  --s3d-cab-bumper-mid: #2a3f5d;
+  --s3d-cab-bumper-lo: #1b2b42;
+  --s3d-cab-bumper-edge: #4d668a;
+  --s3d-cab-plate: #dbeafe;
+  --s3d-cab-plate-text: #0f172a;
+  --s3d-cab-mirror-hi: #2f5285;
+  --s3d-cab-mirror-lo: #1a3354;
+  --s3d-cab-marker: #fbbf24;
+  --s3d-cab-seam: color-mix(in srgb, #000000 45%, transparent);
+  --s3d-cab-glass-sheen: rgb(255 255 255 / .16);
+
+  --s3d-select-inner: #ffffff;
+  --s3d-select-outer: #0b1220;
+  --s3d-focus-inner: #ffffff;
+  --s3d-focus-outer: #0b1220;
+
+  --iso-grid-line: color-mix(in srgb, #78afff 14%, transparent);
+  --iso-shadow: rgb(0 0 0 / .55);
+  --iso-ground: #162133;
+  --iso-ground-edge: #2a3e5c;
+  --iso-ground-line: color-mix(in srgb, #f8fafc 6%, transparent);
+  --iso-hazard: #fb923c;
+  --iso-chassis: #0f172a;
+  --iso-chassis-hi: #475569;
+  --iso-chassis-lo: #050912;
+  --iso-bed-top: #22324a;
+  --iso-bed-inner: #2a3d59;
+  --iso-bed-side: #182435;
+  --iso-bed-side-2: #111a28;
+  --iso-bed-edge: #3f5a82;
+  --iso-bed-line: color-mix(in srgb, #93c5fd 16%, transparent);
+  --iso-hoop: #4f74a6;
+  --iso-hoop-hi: rgb(255 255 255 / .18);
+  --iso-wheel-shadow: rgb(0 0 0 / .5);
+  --iso-wheel-tire: #050912;
+  --iso-wheel-wall: #162133;
+  --iso-wheel-rim: #94a3b8;
+  --iso-wheel-hub: #475569;
+  --iso-wheel-bolt: #cbd5e1;
+  --iso-wheel-stroke: #000000;
+  --iso-cab-body: #2d4a72;
+  --iso-cab-body-lo: #1d3556;
+  --iso-cab-roof: #34598b;
+  --iso-cab-roof-edge: #4b79b8;
+  --iso-cab-side: #27466f;
+  --iso-cab-side-lo: #1a3354;
+  --iso-cab-glass: #030a18;
+  --iso-cab-glass-hi: #1d4f86;
+  --iso-cab-trim: #8db8ff;
+  --iso-cab-lamp: #ffe9a8;
+  --iso-cab-lamp-glow: rgb(251 191 36 / .45);
+  --iso-cab-tail: #f87171;
+  --iso-cab-mirror: #27466f;
+  --iso-cab-mirror-edge: #6f9fd8;
+  --iso-cab-line: color-mix(in srgb, #e2e8f0 35%, transparent);
+  --iso-cab-sheen: rgb(255 255 255 / .14);
+  --iso-slot-fill: rgb(148 197 253 / .07);
+  --iso-slot-stroke: color-mix(in srgb, #e2e8f0 28%, transparent);
+  --iso-slot-mark: color-mix(in srgb, #e2e8f0 22%, transparent);
+  --iso-select-stroke: #ffffff;
+  --iso-select-glow: rgb(96 165 250 / .7);
+  --iso-focus-stroke: #ffffff;
+  --iso-hatch: color-mix(in srgb, #59deef 48%, transparent);
+}
+
+/* États des palettes isométriques */
+.scene [data-view-panel="iso"] .loaded {
+  --iso-side-left: #1f4fa8;
+  --iso-side-right: #2a62cc;
+  --iso-top: #e0bd86;
+  --iso-edge: #dbeafe;
+  --iso-strap: rgb(255 255 255 / .36);
+  --iso-sheen: rgb(255 255 255 / .24);
+  --iso-shade: rgb(3 26 56 / .28);
+  --iso-label: #f8fafc;
+  --iso-label-edge: #94a3b8;
+  --iso-code: #3d2a12;
+  --iso-code-halo: rgb(255 255 255 / .35);
+  --iso-wood-base: #c39a63;
+  --iso-wood-side: #946d40;
+  --iso-plank: rgb(61 42 18 / .28);
+}
+
+.scene [data-view-panel="iso"] .planned {
+  --iso-side-left: #cfe9f0;
+  --iso-side-right: #dff2f7;
+  --iso-top: #e3f4f8;
+  --iso-edge: #0e7490;
+  --iso-strap: rgb(7 94 115 / .3);
+  --iso-sheen: rgb(255 255 255 / .4);
+  --iso-shade: rgb(7 94 115 / .1);
+  --iso-label: #f4fbfd;
+  --iso-label-edge: #0e7490;
+  --iso-code: #075e73;
+  --iso-code-halo: rgb(255 255 255 / .5);
+  --iso-wood-base: #cfe9f0;
+  --iso-wood-side: #b0d8e2;
+  --iso-plank: rgb(7 94 115 / .18);
+}
+
+[data-theme="dark"] .scene [data-view-panel="iso"] .loaded {
+  --iso-side-left: #1a4496;
+  --iso-side-right: #2459b8;
+  --iso-top: #6b4e2c;
+  --iso-edge: rgb(147 197 253 / .68);
+  --iso-strap: rgb(255 255 255 / .22);
+  --iso-sheen: rgb(255 255 255 / .14);
+  --iso-shade: rgb(0 0 0 / .32);
+  --iso-label: #e2e8f0;
+  --iso-label-edge: #94a3b8;
+  --iso-code: #f3dfbe;
+  --iso-code-halo: rgb(0 0 0 / .45);
+  --iso-wood-base: #4a3520;
+  --iso-wood-side: #2f2215;
+  --iso-plank: rgb(243 223 190 / .16);
+}
+
+[data-theme="dark"] .scene [data-view-panel="iso"] .planned {
+  --iso-side-left: #0d2a32;
+  --iso-side-right: #10323b;
+  --iso-top: #0d2a32;
+  --iso-edge: #37d8ec;
+  --iso-strap: rgb(89 222 239 / .25);
+  --iso-sheen: rgb(255 255 255 / .1);
+  --iso-shade: rgb(0 0 0 / .28);
+  --iso-label: #0d2a32;
+  --iso-label-edge: #37d8ec;
+  --iso-code: #59deef;
+  --iso-code-halo: rgb(0 0 0 / .45);
+  --iso-wood-base: #16363e;
+  --iso-wood-side: #0f2a31;
+  --iso-plank: rgb(89 222 239 / .18);
 }
 
 /* Barre d'outils */
@@ -1812,6 +2073,20 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Repère d'entrepôt discret, derrière la scène */
+.scene3d-viewport::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0 49.6%, color-mix(in srgb, var(--s3d-text) 5%, transparent) 49.6% 50.4%, transparent 50.4%),
+    repeating-linear-gradient(0deg, transparent 0 47px, color-mix(in srgb, var(--s3d-text) 4%, transparent) 47px 48px);
+  -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 48%, #000 12%, transparent 78%);
+  mask-image: radial-gradient(ellipse 72% 66% at 50% 48%, #000 12%, transparent 78%);
+  opacity: .8;
+  pointer-events: none;
+}
+
 .scene3d-viewport:focus-visible {
   outline: 2px solid var(--s3d-blue);
   outline-offset: 2px;
@@ -1826,7 +2101,8 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
 .truck3d,
 .truck3d-face,
 .truck3d-cab,
-.slot3d {
+.slot3d,
+.truck3d > :not(.pallet3d):not(.slot3d) {
   pointer-events: none;
 }
 
@@ -1851,12 +2127,13 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   transition: none;
 }
 
-/* Camion : 210 x 260 px, plancher à y = 170px, profondeur 300px */
+/* Camion : 210 x 260 px, plancher à y = 170 px, profondeur 300 px */
 .truck3d {
   position: relative;
   flex: 0 0 auto;
   width: 210px;
   height: 260px;
+  transform: translate3d(45px, -56px, 0);
   transform-style: preserve-3d;
 }
 
@@ -1871,6 +2148,20 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
 
 .truck3d-face {
   position: absolute;
+}
+
+/* Ombre et ambiance au sol */
+.truck3d-ground {
+  position: absolute;
+  left: -55px;
+  top: 2px;
+  width: 320px;
+  height: 440px;
+  border-radius: 50%;
+  transform: rotateX(90deg);
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 50%, var(--s3d-ground-shadow), transparent 70%),
+    radial-gradient(ellipse 38% 30% at 54% 47%, color-mix(in srgb, var(--s3d-blue) 10%, transparent), transparent 72%);
 }
 
 /* Plancher + grille discrète alignée sur les emplacements */
@@ -1893,43 +2184,225 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
     inset 0 0 26px var(--s3d-floor-glow);
 }
 
-/* Parois translucides */
-.truck3d-back,
-.truck3d-left,
-.truck3d-right {
-  border: 1px solid var(--s3d-wall-border);
-  background-image: linear-gradient(180deg, var(--s3d-wall-a), var(--s3d-wall-b));
-  box-shadow: inset 0 0 0 1px var(--s3d-wall-inner);
-}
-
-.truck3d-back {
-  left: 0;
-  top: 84px;
-  width: 210px;
-  height: 86px;
-  border-radius: 8px 8px 4px 4px;
-  transform: translateZ(-150px);
-}
-
+/* Parois translucides de la caisse (arceaux et toit ouverts) */
 .truck3d-left,
 .truck3d-right {
   top: 84px;
   width: 300px;
   height: 86px;
+  border: 1px solid var(--s3d-wall-border);
   border-radius: 6px;
+  background-color: var(--s3d-wall-b);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 27px, var(--s3d-wall-rib) 27px 29px),
+    linear-gradient(180deg, var(--s3d-wall-a), var(--s3d-wall-b));
+  box-shadow:
+    inset 0 0 0 1px var(--s3d-wall-inner),
+    inset 0 10px 0 -8px var(--s3d-wall-inner);
 }
 
 .truck3d-left {
-  left: -255px;
+  left: -150px;
   transform: rotateY(-90deg);
 }
 
 .truck3d-right {
-  left: -45px;
+  left: 60px;
   transform: rotateY(90deg);
 }
 
-/* Cabine, à l'avant côté porte (z > 150) */
+/* Cloison avant, côté cabine */
+.truck3d-front {
+  left: 0;
+  top: 84px;
+  width: 210px;
+  height: 86px;
+  border: 1px solid var(--s3d-wall-border);
+  border-radius: 8px 8px 4px 4px;
+  background-image:
+    linear-gradient(90deg, transparent 0 48%, var(--s3d-wall-rib) 48% 52%, transparent 52%),
+    linear-gradient(180deg, var(--s3d-wall-a), var(--s3d-wall-b));
+  box-shadow: inset 0 0 0 1px var(--s3d-wall-inner);
+  transform: translateZ(150px);
+}
+
+/* Porte arrière : cadre + rideau relevé, l'intérieur reste lisible */
+.truck3d-back {
+  left: 0;
+  top: 84px;
+  width: 210px;
+  height: 86px;
+  border: 4px solid var(--s3d-frame);
+  border-bottom-width: 5px;
+  border-radius: 8px 8px 4px 4px;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--s3d-wall-a) 45%, transparent), transparent 55%);
+  box-shadow:
+    inset 0 0 0 1px var(--s3d-wall-inner),
+    0 0 0 1px var(--s3d-arch-hi);
+  transform: translateZ(-150px);
+}
+
+.truck3d-back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 15px;
+  border-bottom: 2px solid var(--s3d-frame);
+  border-radius: 4px 4px 0 0;
+  background:
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--s3d-door-shutter-hi) 80%, transparent) 0 2px, var(--s3d-door-shutter-lo) 2px 4px);
+  box-shadow: inset 0 -3px 5px var(--s3d-cab-shadow);
+}
+
+.truck3d-back::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--s3d-chassis-hi), var(--s3d-chassis-lo) 50%, var(--s3d-chassis-hi));
+}
+
+/* Arceaux de caisse */
+.truck3d-arches {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.truck3d-arch {
+  position: absolute;
+  left: 0;
+  top: 84px;
+  width: 210px;
+  height: 86px;
+  border: 4px solid var(--s3d-arch);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--s3d-arch-hi);
+  transform: translateZ(var(--az, 0px));
+  opacity: .85;
+}
+
+/* Châssis, essieux, roues, pare-chocs arrière */
+.truck3d-chassis,
+.truck3d-wheels {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.truck3d-rail {
+  position: absolute;
+  left: -200px;
+  top: 172px;
+  width: 400px;
+  height: 18px;
+  border: 1px solid var(--s3d-chassis-edge);
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 0 6%, var(--s3d-chassis-hi) 6% 9%, transparent 9% 91%, var(--s3d-chassis-hi) 91% 94%, transparent 94%),
+    linear-gradient(180deg, var(--s3d-chassis-hi), var(--s3d-chassis-mid) 42%, var(--s3d-chassis-lo));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3d-chassis-edge) 60%, transparent);
+  transform: translateZ(45px) rotateY(-90deg);
+}
+
+.truck3d-rail-right {
+  left: 10px;
+  transform: translateZ(45px) rotateY(90deg);
+}
+
+.truck3d-bumper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 14px;
+  border: 1px solid var(--s3d-chassis-edge);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 15px 50%, var(--s3d-tail-lamp) 0 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 15px) 50%, var(--s3d-tail-lamp) 0 3px, transparent 4px),
+    linear-gradient(180deg, var(--s3d-chassis-hi), var(--s3d-chassis-lo));
+  box-shadow: 0 0 8px var(--s3d-tail-lamp-glow);
+  transform: translate3d(5px, 174px, -158px);
+}
+
+.truck3d-axle {
+  position: absolute;
+  left: 0;
+  top: 187px;
+  width: 210px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--s3d-chassis-hi), var(--s3d-chassis-lo));
+  transform: translateZ(var(--az, 0px));
+}
+
+.truck3d-wheel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--s3d-wheel-edge);
+  border-radius: 50%;
+  background-color: var(--s3d-wheel-sidewall);
+  background-image:
+    radial-gradient(circle at 50% 50%,
+      var(--s3d-wheel-hub) 0 4px,
+      var(--s3d-wheel-rim) 5px 10px,
+      var(--s3d-wheel-rim-shade) 11px 13px,
+      var(--s3d-wheel-tire) 14px 19px,
+      var(--s3d-wheel-tread) 20px 23px,
+      var(--s3d-wheel-sidewall) 24px 27px);
+  box-shadow:
+    inset 0 0 0 1px var(--s3d-wheel-edge),
+    inset 0 0 8px var(--s3d-wheel-edge);
+  transform: translate3d(var(--wx, 0px), 163px, var(--wz, 0px)) rotateY(var(--wr, 90deg));
+}
+
+.truck3d-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px dotted var(--s3d-wheel-bolt);
+  border-radius: 50%;
+  opacity: .65;
+}
+
+.truck3d-wheel-left {
+  --wx: -30px;
+  --wr: -90deg;
+}
+
+.truck3d-wheel-right {
+  --wx: 186px;
+  --wr: 90deg;
+}
+
+.truck3d-wheel-front {
+  --wz: 195px;
+}
+
+.truck3d-wheel-rear {
+  --wz: -75px;
+}
+
+.truck3d-axle-front {
+  --az: 195px;
+}
+
+.truck3d-axle-rear {
+  --az: -75px;
+}
+
+/* Cabine détaillée */
 .truck3d-cab {
   position: absolute;
   left: 0;
@@ -1941,66 +2414,210 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   border: 1px solid var(--s3d-cab-border);
   border-radius: 14px 14px 8px 8px;
   background-color: var(--s3d-cab-bg);
-  background-image:
-    radial-gradient(circle at 22% 78%, var(--s3d-cab-lamp) 0 4px, transparent 5px),
-    radial-gradient(circle at 78% 78%, var(--s3d-cab-lamp) 0 4px, transparent 5px),
-    linear-gradient(165deg, var(--s3d-cab-glass-1), var(--s3d-cab-glass-2)),
-    linear-gradient(160deg, var(--s3d-cab-hi) 0%, var(--s3d-cab-mid) 46%, var(--s3d-cab-lo) 100%);
-  background-position: 0 0, 0 0, 12px 12px, 0 0;
-  background-size: auto, auto, calc(100% - 24px) 28px, auto;
-  background-repeat: no-repeat;
+  background-image: linear-gradient(160deg, var(--s3d-cab-hi) 0%, var(--s3d-cab-mid) 48%, var(--s3d-cab-lo) 100%);
   box-shadow:
     inset 0 0 0 1px var(--s3d-cab-inner),
     0 10px 24px var(--s3d-cab-shadow);
 }
 
-.truck3d-cab::before {
-  content: "";
+.cab-roof {
   position: absolute;
   left: 0;
-  top: 0;
-  width: 100%;
+  top: -45px;
+  width: 180px;
   height: 90px;
-  transform-origin: 50% 0;
-  transform: rotateX(-90deg);
+  transform-origin: 50% 50%;
+  transform: translateZ(-45px) rotateX(-90deg);
   border: 1px solid var(--s3d-cab-roof-border);
-  border-radius: 10px 10px 6px 6px;
-  background-image: linear-gradient(180deg, var(--s3d-cab-roof-hi), var(--s3d-cab-roof-mid) 60%, var(--s3d-cab-roof-lo));
+  border-radius: 12px 12px 8px 8px;
+  background-image:
+    radial-gradient(circle at 24% 76%, var(--s3d-cab-marker) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 80%, var(--s3d-cab-marker) 0 2px, transparent 3px),
+    radial-gradient(circle at 76% 76%, var(--s3d-cab-marker) 0 2px, transparent 3px),
+    linear-gradient(180deg, var(--s3d-cab-roof-hi), var(--s3d-cab-roof-mid) 60%, var(--s3d-cab-roof-lo));
   box-shadow: inset 0 0 0 1px var(--s3d-cab-roof-inner);
-  opacity: .94;
+  opacity: .97;
 }
 
-.truck3d-cab::after {
-  content: "";
+.cab-side {
   position: absolute;
-  left: 100%;
   top: 0;
   width: 90px;
   height: 84px;
-  transform-origin: 0 50%;
-  transform: rotateY(90deg);
+  transform-origin: 50% 50%;
+  transform: translateZ(-45px) rotateY(90deg);
   border: 1px solid var(--s3d-cab-border);
-  border-radius: 4px 12px 8px 4px;
+  border-radius: 4px 10px 8px 4px;
+  background-color: var(--s3d-cab-side-mid);
   background-image:
+    linear-gradient(150deg, var(--s3d-cab-glass-sheen) 0 8%, transparent 8% 18%),
     linear-gradient(165deg, var(--s3d-cab-glass-1), var(--s3d-cab-glass-2)),
     linear-gradient(160deg, var(--s3d-cab-side-hi), var(--s3d-cab-side-mid) 68%, var(--s3d-cab-side-lo));
-  background-position: 8px 12px, 0 0;
-  background-size: calc(100% - 18px) 26px, auto;
+  background-position: 8px 12px, 8px 12px, 0 0;
+  background-size: calc(100% - 18px) 28px, calc(100% - 18px) 28px, auto;
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px var(--s3d-cab-side-inner);
 }
 
-.truck3d-cab span {
+.cab-side::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 7px;
-  text-align: center;
+  left: 12%;
+  top: 46%;
+  width: 24%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--s3d-cab-border);
+  opacity: .8;
+}
+
+.cab-side-left {
+  left: -45px;
+}
+
+.cab-side-right {
+  left: 135px;
+}
+
+.cab-windshield,
+.cab-grille,
+.cab-lamp,
+.cab-bumper,
+.cab-mirror,
+.cab-label {
+  position: absolute;
+  transform: translateZ(1px);
+  pointer-events: none;
+}
+
+.cab-windshield {
+  left: 14px;
+  top: 9px;
+  width: 152px;
+  height: 34px;
+  border: 1px solid var(--s3d-cab-glass-edge);
+  border-radius: 8px 8px 5px 5px;
+  background-image:
+    linear-gradient(112deg, transparent 0 16%, var(--s3d-cab-glass-sheen) 16% 21%, transparent 21% 32%, color-mix(in srgb, var(--s3d-cab-glass-sheen) 55%, transparent) 32% 35%, transparent 35%),
+    linear-gradient(165deg, var(--s3d-cab-glass-1), var(--s3d-cab-glass-2));
+  box-shadow:
+    inset 0 1px 0 var(--s3d-cab-inner),
+    0 1px 0 var(--s3d-cab-hi);
+}
+
+.cab-windshield::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--s3d-cab-glass-edge);
+  opacity: .55;
+}
+
+.cab-grille {
+  left: 50px;
+  top: 49px;
+  width: 80px;
+  height: 17px;
+  border: 1px solid var(--s3d-cab-grille-edge);
+  border-radius: 4px;
+  background-image: repeating-linear-gradient(180deg, var(--s3d-cab-grille-hi) 0 2px, var(--s3d-cab-grille) 2px 4px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3d-cab-grille-hi) 70%, transparent);
+}
+
+.cab-lamp {
+  top: 51px;
+  width: 21px;
+  height: 12px;
+  border: 1px solid var(--s3d-cab-bumper-edge);
+  border-radius: 7px 7px 5px 5px;
+  background: radial-gradient(circle at 38% 32%, #ffffff 0 2px, var(--s3d-cab-lamp) 34%, var(--s3d-cab-lamp-edge) 100%);
+  box-shadow:
+    0 0 9px var(--s3d-cab-lamp-glow),
+    inset 0 1px 0 rgb(255 255 255 / .55);
+}
+
+.cab-lamp-left {
+  left: 15px;
+}
+
+.cab-lamp-right {
+  right: 15px;
+}
+
+.cab-bumper {
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  height: 13px;
+  border: 1px solid var(--s3d-cab-bumper-edge);
+  border-radius: 4px 4px 3px 3px;
+  background: linear-gradient(180deg, var(--s3d-cab-bumper-hi), var(--s3d-cab-bumper-mid) 45%, var(--s3d-cab-bumper-lo));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25);
+}
+
+.cab-bumper::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 34px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--s3d-cab-plate);
+  box-shadow: inset 0 0 0 1px var(--s3d-cab-bumper-edge);
+  transform: translateX(-50%);
+}
+
+.cab-label {
+  left: 50%;
+  top: 37px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--s3d-cab-plate) 45%, transparent);
   color: var(--s3d-cab-text);
-  font: 700 10px/1 var(--mono, ui-monospace, monospace);
+  font: 700 7px/1.2 var(--mono, ui-monospace, monospace);
   letter-spacing: .12em;
   text-transform: uppercase;
-  pointer-events: none;
+  white-space: nowrap;
+  transform: translate3d(-50%, 0, 1px);
+}
+
+.cab-mirror {
+  top: 23px;
+  width: 11px;
+  height: 17px;
+  border: 1px solid var(--s3d-cab-bumper-edge);
+  border-radius: 3px;
+  background: linear-gradient(150deg, var(--s3d-cab-mirror-hi), var(--s3d-cab-mirror-lo));
+  box-shadow: 0 2px 4px var(--s3d-cab-shadow);
+}
+
+.cab-mirror::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 10px;
+  height: 2px;
+  background: var(--s3d-cab-border);
+}
+
+.cab-mirror-left {
+  left: -9px;
+}
+
+.cab-mirror-left::before {
+  right: -9px;
+}
+
+.cab-mirror-right {
+  right: -9px;
+}
+
+.cab-mirror-right::before {
+  left: -9px;
 }
 
 /* Étiquette porte */
@@ -2031,6 +2648,9 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   border: 1px dashed color-mix(in srgb, var(--s3d-text) 26%, transparent);
   border-radius: 5px;
   background-color: color-mix(in srgb, var(--s3d-surface) 42%, transparent);
+  background-image:
+    linear-gradient(90deg, transparent 0 46%, color-mix(in srgb, var(--s3d-text) 8%, transparent) 46% 54%, transparent 54%),
+    linear-gradient(0deg, transparent 0 45%, color-mix(in srgb, var(--s3d-text) 8%, transparent) 45% 55%, transparent 55%);
   transform:
     translate3d(
       calc(9px + var(--col, 0) * 66px),
@@ -2065,7 +2685,8 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   --p-side: linear-gradient(160deg, var(--s3d-loaded-side) 0%, var(--s3d-loaded-side-2) 100%);
   --p-side-2: linear-gradient(160deg, var(--s3d-loaded-top) 0%, var(--s3d-loaded-bottom) 100%);
   --p-top:
-    repeating-linear-gradient(90deg, var(--s3d-wood-grain) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(0deg, transparent 0 15px, var(--s3d-wood-grain) 15px 16px),
+    repeating-linear-gradient(90deg, var(--s3d-wood-grain) 0 1px, transparent 1px 10px),
     linear-gradient(155deg, var(--s3d-wood-1) 0%, var(--s3d-wood-2) 48%, var(--s3d-wood-3) 100%);
   --p-bottom: linear-gradient(160deg, var(--s3d-wood-4), var(--s3d-wood-5));
   --p-text: var(--s3d-loaded-text);
@@ -2075,13 +2696,27 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   --p-glow: var(--s3d-loaded-glow);
   --p-solid: var(--s3d-loaded-mid);
   --p-top-solid: var(--s3d-wood-2);
+  --p-strap: var(--s3d-loaded-strap);
+  --p-sheen: var(--s3d-loaded-sheen);
+  --p-label-bg: rgb(248 250 252 / .92);
+  --p-label-text: #14284d;
+  --p-label-edge: rgb(148 163 184 / .9);
+  --p-base-bg: linear-gradient(180deg, var(--s3d-wood-2), var(--s3d-wood-4));
+  --p-base-hole: var(--s3d-wood-5);
 }
 
 .pallet3d.planned {
-  --p-front: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
-  --p-side: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
-  --p-side-2: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
-  --p-top: repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-front:
+    linear-gradient(120deg, transparent 0 30%, var(--p-sheen) 30% 40%, transparent 40%),
+    repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-side:
+    linear-gradient(120deg, transparent 0 30%, var(--p-sheen) 30% 40%, transparent 40%),
+    repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-side-2:
+    repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
+  --p-top:
+    linear-gradient(120deg, transparent 0 32%, var(--p-sheen) 32% 42%, transparent 42%),
+    repeating-linear-gradient(135deg, var(--s3d-planned-stripe) 0 5px, var(--s3d-planned-stripe-soft) 5px 10px);
   --p-bottom: repeating-linear-gradient(135deg, var(--s3d-planned-stripe-soft) 0 5px, transparent 5px 10px);
   --p-text: var(--s3d-planned-text);
   --p-top-text: var(--s3d-planned-text);
@@ -2090,6 +2725,13 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   --p-glow: var(--s3d-planned-glow);
   --p-solid: var(--s3d-planned-bg);
   --p-top-solid: var(--s3d-planned-top-bg);
+  --p-strap: var(--s3d-planned-strap);
+  --p-sheen: var(--s3d-planned-sheen);
+  --p-label-bg: rgb(244 251 253 / .92);
+  --p-label-text: var(--s3d-planned-text);
+  --p-label-edge: var(--s3d-planned-edge);
+  --p-base-bg: linear-gradient(180deg, var(--s3d-planned-bg), var(--s3d-planned-bottom-bg));
+  --p-base-hole: var(--s3d-planned-edge);
 }
 
 .pallet3d.planned .face3d {
@@ -2116,10 +2758,53 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
 }
 
 .face3d b {
+  position: relative;
+  z-index: 2;
   display: block;
-  padding: 0 2px;
+  padding: 1px 2px;
   white-space: nowrap;
   font: inherit;
+  pointer-events: none;
+}
+
+.face3d-front b {
+  padding: 2px 3px;
+  border: 1px solid var(--p-label-edge, rgb(148 163 184 / .9));
+  border-radius: 2px;
+  background: var(--p-label-bg, rgb(248 250 252 / .92));
+  color: var(--p-label-text, #14284d);
+  font-size: 9px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .28);
+}
+
+/* Film, sangles et palette bois sur les faces */
+.face3d-front::before,
+.face3d-left::before,
+.face3d-right::before,
+.face3d-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0 17%, var(--p-strap) 17% 21%, transparent 21% 75%, var(--p-strap) 75% 79%, transparent 79%),
+    linear-gradient(118deg, transparent 0 34%, var(--p-sheen) 34% 47%, transparent 47%);
+  pointer-events: none;
+}
+
+.face3d-front::after,
+.face3d-left::after,
+.face3d-right::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  border-top: 1px solid var(--p-edge);
+  background:
+    linear-gradient(90deg, transparent 0 7%, var(--p-base-hole) 7% 22%, transparent 22% 78%, var(--p-base-hole) 78% 93%, transparent 93%),
+    var(--p-base-bg);
+  opacity: .9;
   pointer-events: none;
 }
 
@@ -2198,11 +2883,18 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
 
 .pallet3d[aria-pressed="true"] .face3d,
 .pallet3d[aria-pressed="true"]:hover .face3d {
-  filter: brightness(1.1);
-  border-color: #ffffff;
+  filter: brightness(1.12);
+  border-color: var(--s3d-select-inner);
   box-shadow:
-    inset 0 0 0 2px #ffffff,
+    inset 0 0 0 2px var(--s3d-select-inner),
+    0 0 0 2px var(--s3d-select-outer),
     0 0 16px var(--p-glow, rgb(96 165 250 / .6));
+}
+
+.pallet3d[aria-pressed="true"] .face3d-front b {
+  box-shadow:
+    0 0 0 2px var(--s3d-select-outer),
+    0 1px 2px rgb(15 23 42 / .28);
 }
 
 .pallet3d:focus-visible {
@@ -2221,6 +2913,387 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
   box-shadow:
     0 0 0 6px var(--s3d-focus-outer),
     inset 0 0 0 2px var(--s3d-focus-inner);
+}
+
+/* ---------- Vue isométrique (SVG inline thémé) ---------- */
+.iso-svg {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+}
+
+.iso-svg .iso-grid-line {
+  fill: none;
+  stroke: var(--iso-grid-line);
+  stroke-width: .8;
+}
+
+.iso-svg .iso-grid {
+  pointer-events: none;
+}
+
+.iso-svg .iso-shadow {
+  fill: var(--iso-shadow);
+}
+
+.iso-svg .iso-ground {
+  fill: var(--iso-ground);
+  stroke: var(--iso-ground-edge);
+  stroke-width: 1.2;
+}
+
+.iso-svg .iso-ground-edge {
+  fill: var(--iso-ground-edge);
+}
+
+.iso-svg .iso-ground-line {
+  fill: none;
+  stroke: var(--iso-ground-line);
+  stroke-width: 1;
+}
+
+.iso-svg .iso-hazard {
+  fill: none;
+  stroke: var(--iso-hazard);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: .85;
+}
+
+.iso-svg .iso-chassis {
+  fill: var(--iso-chassis);
+  stroke: var(--iso-chassis-hi);
+  stroke-width: 1;
+}
+
+.iso-svg .iso-bed-top {
+  fill: var(--iso-bed-top);
+  stroke: var(--iso-bed-edge);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-bed-inner {
+  fill: var(--iso-bed-inner);
+  stroke: var(--iso-bed-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-bed-side {
+  fill: var(--iso-bed-side);
+  stroke: var(--iso-bed-edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-bed-side-2 {
+  fill: var(--iso-bed-side-2);
+  stroke: var(--iso-bed-edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-tail {
+  fill: var(--iso-cab-tail);
+}
+
+.iso-svg .iso-hoop {
+  fill: none;
+  stroke: var(--iso-hoop);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .82;
+}
+
+.iso-svg .iso-wheel-shadow {
+  fill: var(--iso-wheel-shadow);
+}
+
+.iso-svg .iso-wheel-tire {
+  fill: var(--iso-wheel-tire);
+  stroke: var(--iso-wheel-stroke);
+  stroke-width: 1.5;
+}
+
+.iso-svg .iso-wheel-wall {
+  fill: var(--iso-wheel-wall);
+  stroke: var(--iso-wheel-stroke);
+  stroke-width: 1;
+}
+
+.iso-svg .iso-wheel-rim {
+  fill: var(--iso-wheel-rim);
+  stroke: var(--iso-wheel-stroke);
+  stroke-width: .8;
+}
+
+.iso-svg .iso-wheel-hub {
+  fill: var(--iso-wheel-hub);
+  stroke: var(--iso-wheel-stroke);
+  stroke-width: .6;
+}
+
+.iso-svg .iso-wheel-bolt {
+  fill: var(--iso-wheel-bolt);
+}
+
+.iso-svg .iso-cab-body {
+  fill: var(--iso-cab-body);
+  stroke: var(--iso-cab-trim);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-cab-body-lo {
+  fill: var(--iso-cab-body-lo);
+  opacity: .55;
+}
+
+.iso-svg .iso-cab-roof {
+  fill: var(--iso-cab-roof);
+  stroke: var(--iso-cab-roof-edge);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-cab-roof-line {
+  fill: none;
+  stroke: var(--iso-cab-sheen);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-cab-side {
+  fill: var(--iso-cab-side);
+  stroke: var(--iso-cab-trim);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-cab-side-lo {
+  fill: var(--iso-cab-side-lo);
+  opacity: .55;
+}
+
+.iso-svg .iso-cab-glass {
+  fill: var(--iso-cab-glass);
+  stroke: var(--iso-cab-trim);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-cab-glass-hi {
+  fill: var(--iso-cab-glass-hi);
+  opacity: .7;
+}
+
+.iso-svg .iso-cab-sheen {
+  fill: var(--iso-cab-sheen);
+  opacity: .45;
+}
+
+.iso-svg .iso-cab-line {
+  fill: none;
+  stroke: var(--iso-cab-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-cab-handle {
+  fill: none;
+  stroke: var(--iso-cab-trim);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-cab-grille {
+  fill: none;
+  stroke: var(--iso-cab-trim);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .72;
+}
+
+.iso-svg .iso-cab-bumper {
+  fill: var(--iso-cab-body-lo);
+  stroke: var(--iso-cab-trim);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-cab-lamp {
+  fill: var(--iso-cab-lamp);
+  stroke: var(--iso-cab-trim);
+  stroke-width: .8;
+  filter: drop-shadow(0 0 4px var(--iso-cab-lamp-glow));
+}
+
+.iso-svg .iso-cab-marker {
+  fill: var(--iso-cab-lamp);
+  stroke: var(--iso-cab-trim);
+  stroke-width: .5;
+}
+
+.iso-svg .iso-cab-mirror-arm {
+  fill: none;
+  stroke: var(--iso-cab-mirror-edge);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-cab-mirror {
+  fill: var(--iso-cab-mirror);
+  stroke: var(--iso-cab-mirror-edge);
+  stroke-width: 1;
+}
+
+.iso-svg .iso-slot-base {
+  fill: var(--iso-slot-fill);
+  stroke: var(--iso-slot-stroke);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-slot-mark {
+  fill: none;
+  stroke: var(--iso-slot-mark);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-wood-base {
+  fill: var(--iso-wood-base);
+  stroke: var(--iso-edge);
+  stroke-width: .8;
+}
+
+.iso-svg .iso-wood-side {
+  fill: var(--iso-wood-side);
+  stroke: var(--iso-edge);
+  stroke-width: .8;
+}
+
+.iso-svg .iso-box-left {
+  fill: var(--iso-side-left);
+  stroke: var(--iso-edge);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-box-right {
+  fill: var(--iso-side-right);
+  stroke: var(--iso-edge);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-box-top {
+  fill: var(--iso-top);
+  stroke: var(--iso-edge);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-box-shade {
+  fill: var(--iso-shade);
+}
+
+.iso-svg .iso-box-sheen {
+  fill: var(--iso-sheen);
+}
+
+.iso-svg .iso-box-plank {
+  fill: none;
+  stroke: var(--iso-plank);
+  stroke-width: .9;
+  stroke-linecap: round;
+}
+
+.iso-svg .iso-box-strap {
+  fill: none;
+  stroke: var(--iso-strap);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-svg .iso-box-label {
+  fill: var(--iso-label);
+  stroke: var(--iso-label-edge);
+  stroke-width: .9;
+}
+
+.iso-svg .iso-box-barcode {
+  fill: none;
+  stroke: var(--iso-label-edge);
+  stroke-width: 1.2;
+  stroke-linecap: butt;
+}
+
+.iso-svg .iso-box-code {
+  fill: var(--iso-code);
+  stroke: var(--iso-code-halo);
+  stroke-width: 4;
+  paint-order: stroke;
+  font: 700 9px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .03em;
+  user-select: none;
+}
+
+.iso-svg .iso-hatch-line {
+  fill: none;
+  stroke: var(--iso-hatch);
+  stroke-width: 1.5;
+}
+
+.iso-svg .iso-hatch-overlay {
+  pointer-events: none;
+}
+
+.iso-svg .planned .iso-box-left,
+.iso-svg .planned .iso-box-right,
+.iso-svg .planned .iso-box-top {
+  stroke-dasharray: 3.5 2.5;
+}
+
+.iso-svg .iso-layer g[role="button"] {
+  cursor: pointer;
+  outline: none;
+}
+
+.iso-svg .iso-layer g[role="button"]:hover {
+  filter: brightness(1.04) drop-shadow(0 0 3px var(--iso-select-glow));
+}
+
+.iso-svg .iso-layer g[role="button"][aria-pressed="true"] {
+  filter: drop-shadow(0 0 7px var(--iso-select-glow));
+}
+
+.iso-svg .iso-layer g[role="button"][aria-pressed="true"] .iso-box-left,
+.iso-svg .iso-layer g[role="button"][aria-pressed="true"] .iso-box-right,
+.iso-svg .iso-layer g[role="button"][aria-pressed="true"] .iso-box-top {
+  stroke: var(--iso-select-stroke);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+
+.iso-svg .iso-layer g[role="button"]:focus-visible {
+  outline: none;
+}
+
+.iso-svg .iso-layer g[role="button"]:focus-visible .iso-box-left,
+.iso-svg .iso-layer g[role="button"]:focus-visible .iso-box-right,
+.iso-svg .iso-layer g[role="button"]:focus-visible .iso-box-top {
+  stroke: var(--iso-focus-stroke);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.iso-svg .iso-layer g[role="button"]:focus-visible {
+  filter: drop-shadow(0 0 2px var(--focus-light)) drop-shadow(0 0 6px var(--focus-dark));
 }
 
 /* Accessibilité / mouvement réduit */
@@ -2568,7 +3641,7 @@ main:focus-visible { outline: none !important; box-shadow: none !important; }
       <div class="filter-panel panel"><label>Rechercher<input type="search" data-search-input placeholder="ID palette, camion ou destination"></label><label>Camion<select data-filter="truck"><option value="*">Tous les camions</option><option value="TR-101">TR-101 · Mâcon</option><option value="TR-102">TR-102 · Saint-Étienne</option><option value="TR-103">TR-103 · Valence</option><option value="TR-104">TR-104 · Chambéry</option><option value="TR-105">TR-105 · Dijon</option><option value="TR-106">TR-106 · Annecy</option><option value="TR-107">TR-107 · Clermont-Ferrand</option><option value="TR-108">TR-108 · Grenoble</option><option value="TR-109">TR-109 · Bourg-en-Bresse</option><option value="TR-110">TR-110 · Vienne</option><option value="">Non affectée</option></select></label><label>Étape<select data-filter="stage"><option value="*">Toutes les étapes</option><option value="waiting">En attente</option><option value="assigned">Affectées</option><option value="loading">En chargement</option><option value="alert">À contrôler</option></select></label><button type="button" data-filter-reset>Réinitialiser</button></div><div class="result-line" role="status"><span class="result-tally">palettes · <b data-result-count>82</b></span><span data-no-results hidden>Aucune palette ne correspond à ces filtres.</span></div><div class="board"><section class="column panel waiting" data-flow-column><div class="column-heading"><h2>En attente</h2><span data-column-count>3</span></div><article class="card" data-flow-card data-truck="" data-stage="waiting" data-search="PL-080 Non affectée "><h3>PL-080</h3><div class="card-route">Non affectée</div><dl class="palette-facts"><div><dt>Pose</dt><dd>—</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>640 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl></article><article class="card" data-flow-card data-truck="" data-stage="waiting" data-search="PL-081 Non affectée "><h3>PL-081</h3><div class="card-route">Non affectée</div><dl class="palette-facts"><div><dt>Pose</dt><dd>—</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>490 kg</dd></div><div><dt>Volume</dt><dd>1,9 m³</dd></div></dl></article><article class="card" data-flow-card data-truck="" data-stage="waiting" data-search="PL-082 Non affectée "><h3>PL-082</h3><div class="card-route">Non affectée</div><dl class="palette-facts"><div><dt>Pose</dt><dd>—</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>730 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl></article><p class="empty" data-column-empty hidden>Aucune palette</p></section><section class="column panel assigned" data-flow-column><div class="column-heading"><h2>Affectées</h2><span data-column-count>17</span></div><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-063 TR-109 Bourg-en-Bresse"><h3>PL-063</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>4</dd></div><div><dt>Poids</dt><dd>580 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-064 TR-109 Bourg-en-Bresse"><h3>PL-064</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>4</dd></div><div><dt>Poids</dt><dd>560 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-065 TR-109 Bourg-en-Bresse"><h3>PL-065</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>4</dd></div><div><dt>Poids</dt><dd>540 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-066 TR-109 Bourg-en-Bresse"><h3>PL-066</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>620 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-067 TR-109 Bourg-en-Bresse"><h3>PL-067</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>510 kg</dd></div><div><dt>Volume</dt><dd>1,9 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-068 TR-109 Bourg-en-Bresse"><h3>PL-068</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>590 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-069 TR-109 Bourg-en-Bresse"><h3>PL-069</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>480 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-070 TR-109 Bourg-en-Bresse"><h3>PL-070</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>8</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>550 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-071 TR-109 Bourg-en-Bresse"><h3>PL-071</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>9</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>520 kg</dd></div><div><dt>Volume</dt><dd>1,9 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-072 TR-109 Bourg-en-Bresse"><h3>PL-072</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>10</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>570 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-073 TR-109 Bourg-en-Bresse"><h3>PL-073</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>11</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>500 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-109" data-stage="assigned" data-search="PL-074 TR-109 Bourg-en-Bresse"><h3>PL-074</h3><div class="card-route">TR-109 · Bourg-en-Bresse</div><dl class="palette-facts"><div><dt>Pose</dt><dd>12</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>460 kg</dd></div><div><dt>Volume</dt><dd>1,6 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-110" data-stage="assigned" data-search="PL-075 TR-110 Vienne"><h3>PL-075</h3><div class="card-route">TR-110 · Vienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>520 kg</dd></div><div><dt>Volume</dt><dd>1,9 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-110" data-stage="assigned" data-search="PL-076 TR-110 Vienne"><h3>PL-076</h3><div class="card-route">TR-110 · Vienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>470 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-110" data-stage="assigned" data-search="PL-077 TR-110 Vienne"><h3>PL-077</h3><div class="card-route">TR-110 · Vienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>540 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-110" data-stage="assigned" data-search="PL-078 TR-110 Vienne"><h3>PL-078</h3><div class="card-route">TR-110 · Vienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>380 kg</dd></div><div><dt>Volume</dt><dd>1,5 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-110" data-stage="assigned" data-search="PL-079 TR-110 Vienne"><h3>PL-079</h3><div class="card-route">TR-110 · Vienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>420 kg</dd></div><div><dt>Volume</dt><dd>1,6 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><p class="empty" data-column-empty hidden>Aucune palette</p></section><section class="column panel loading" data-flow-column><div class="column-heading"><h2>En chargement</h2><span data-column-count>9</span></div><article class="card" data-flow-card data-truck="TR-101" data-stage="loading" data-search="PL-001 TR-101 Mâcon"><h3>PL-001</h3><div class="card-route">TR-101 · Mâcon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>520 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-101" data-stage="loading" data-search="PL-002 TR-101 Mâcon"><h3>PL-002</h3><div class="card-route">TR-101 · Mâcon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>480 kg</dd></div><div><dt>Volume</dt><dd>1,6 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-101" data-stage="loading" data-search="PL-003 TR-101 Mâcon"><h3>PL-003</h3><div class="card-route">TR-101 · Mâcon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>450 kg</dd></div><div><dt>Volume</dt><dd>1,4 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-101" data-stage="loading" data-search="PL-004 TR-101 Mâcon"><h3>PL-004</h3><div class="card-route">TR-101 · Mâcon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>390 kg</dd></div><div><dt>Volume</dt><dd>1,5 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-101" data-stage="loading" data-search="PL-005 TR-101 Mâcon"><h3>PL-005</h3><div class="card-route">TR-101 · Mâcon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>410 kg</dd></div><div><dt>Volume</dt><dd>1,5 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-103" data-stage="loading" data-search="PL-016 TR-103 Valence"><h3>PL-016</h3><div class="card-route">TR-103 · Valence</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>560 kg</dd></div><div><dt>Volume</dt><dd>1,9 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-103" data-stage="loading" data-search="PL-017 TR-103 Valence"><h3>PL-017</h3><div class="card-route">TR-103 · Valence</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>480 kg</dd></div><div><dt>Volume</dt><dd>1,7 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-103" data-stage="loading" data-search="PL-018 TR-103 Valence"><h3>PL-018</h3><div class="card-route">TR-103 · Valence</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>420 kg</dd></div><div><dt>Volume</dt><dd>1,5 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><article class="card" data-flow-card data-truck="TR-103" data-stage="loading" data-search="PL-019 TR-103 Valence"><h3>PL-019</h3><div class="card-route">TR-103 · Valence</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>510 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge good">Conforme</span></span></article><p class="empty" data-column-empty hidden>Aucune palette</p></section><section class="column panel alert" data-flow-column><div class="column-heading"><h2>À contrôler</h2><span data-column-count>53</span></div><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-006 TR-102 Saint-Étienne"><h3>PL-006</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>760 kg</dd></div><div><dt>Volume</dt><dd>2,8 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-007 TR-102 Saint-Étienne"><h3>PL-007</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>820 kg</dd></div><div><dt>Volume</dt><dd>3 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-008 TR-102 Saint-Étienne"><h3>PL-008</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>690 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-009 TR-102 Saint-Étienne"><h3>PL-009</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>710 kg</dd></div><div><dt>Volume</dt><dd>2,7 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-010 TR-102 Saint-Étienne"><h3>PL-010</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>650 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-011 TR-102 Saint-Étienne"><h3>PL-011</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>800 kg</dd></div><div><dt>Volume</dt><dd>3,1 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-012 TR-102 Saint-Étienne"><h3>PL-012</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>620 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-013 TR-102 Saint-Étienne"><h3>PL-013</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>8</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>690 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-014 TR-102 Saint-Étienne"><h3>PL-014</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>9</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>740 kg</dd></div><div><dt>Volume</dt><dd>2,9 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-102" data-stage="alert" data-search="PL-015 TR-102 Saint-Étienne"><h3>PL-015</h3><div class="card-route">TR-102 · Saint-Étienne</div><dl class="palette-facts"><div><dt>Pose</dt><dd>10</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>580 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge bad">Palettes manquantes au départ</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-020 TR-104 Chambéry"><h3>PL-020</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>720 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-021 TR-104 Chambéry"><h3>PL-021</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>690 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-022 TR-104 Chambéry"><h3>PL-022</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>760 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-023 TR-104 Chambéry"><h3>PL-023</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>640 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-024 TR-104 Chambéry"><h3>PL-024</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>710 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-025 TR-104 Chambéry"><h3>PL-025</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>680 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-026 TR-104 Chambéry"><h3>PL-026</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>730 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-027 TR-104 Chambéry"><h3>PL-027</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>8</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>620 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-028 TR-104 Chambéry"><h3>PL-028</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>9</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>700 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-029 TR-104 Chambéry"><h3>PL-029</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>10</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>650 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-104" data-stage="alert" data-search="PL-030 TR-104 Chambéry"><h3>PL-030</h3><div class="card-route">TR-104 · Chambéry</div><dl class="palette-facts"><div><dt>Pose</dt><dd>11</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>600 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-031 TR-105 Dijon"><h3>PL-031</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>580 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-032 TR-105 Dijon"><h3>PL-032</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>460 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-033 TR-105 Dijon"><h3>PL-033</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>540 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-034 TR-105 Dijon"><h3>PL-034</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>520 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-035 TR-105 Dijon"><h3>PL-035</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>610 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-105" data-stage="alert" data-search="PL-036 TR-105 Dijon"><h3>PL-036</h3><div class="card-route">TR-105 · Dijon</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>410 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge bad">Surcharge</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-037 TR-106 Annecy"><h3>PL-037</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>4</dd></div><div><dt>Poids</dt><dd>680 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-038 TR-106 Annecy"><h3>PL-038</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>620 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-039 TR-106 Annecy"><h3>PL-039</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>4</dd></div><div><dt>Poids</dt><dd>720 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-040 TR-106 Annecy"><h3>PL-040</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>590 kg</dd></div><div><dt>Volume</dt><dd>2,1 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-041 TR-106 Annecy"><h3>PL-041</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>640 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-042 TR-106 Annecy"><h3>PL-042</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>560 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-043 TR-106 Annecy"><h3>PL-043</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>580 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-044 TR-106 Annecy"><h3>PL-044</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>8</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>490 kg</dd></div><div><dt>Volume</dt><dd>1,8 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-106" data-stage="alert" data-search="PL-045 TR-106 Annecy"><h3>PL-045</h3><div class="card-route">TR-106 · Annecy</div><dl class="palette-facts"><div><dt>Pose</dt><dd>9</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>520 kg</dd></div><div><dt>Volume</dt><dd>2 m³</dd></div></dl><span class="badges"><span class="badge caution">Séquence incorrecte</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-046 TR-107 Clermont-Ferrand"><h3>PL-046</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>760 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-047 TR-107 Clermont-Ferrand"><h3>PL-047</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>720 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-048 TR-107 Clermont-Ferrand"><h3>PL-048</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>690 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-049 TR-107 Clermont-Ferrand"><h3>PL-049</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>750 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-050 TR-107 Clermont-Ferrand"><h3>PL-050</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>730 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-051 TR-107 Clermont-Ferrand"><h3>PL-051</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>680 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-052 TR-107 Clermont-Ferrand"><h3>PL-052</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>710 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-053 TR-107 Clermont-Ferrand"><h3>PL-053</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>8</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>740 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-054 TR-107 Clermont-Ferrand"><h3>PL-054</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>9</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>700 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-107" data-stage="alert" data-search="PL-055 TR-107 Clermont-Ferrand"><h3>PL-055</h3><div class="card-route">TR-107 · Clermont-Ferrand</div><dl class="palette-facts"><div><dt>Pose</dt><dd>10</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>800 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl><span class="badges"><span class="badge caution">Seuil atteint</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-056 TR-108 Grenoble"><h3>PL-056</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>1</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>380 kg</dd></div><div><dt>Volume</dt><dd>2,6 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-057 TR-108 Grenoble"><h3>PL-057</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>2</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>320 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-058 TR-108 Grenoble"><h3>PL-058</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>3</dd></div><div><dt>Livraison</dt><dd>3</dd></div><div><dt>Poids</dt><dd>290 kg</dd></div><div><dt>Volume</dt><dd>2,2 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-059 TR-108 Grenoble"><h3>PL-059</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>4</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>340 kg</dd></div><div><dt>Volume</dt><dd>2,5 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-060 TR-108 Grenoble"><h3>PL-060</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>5</dd></div><div><dt>Livraison</dt><dd>2</dd></div><div><dt>Poids</dt><dd>300 kg</dd></div><div><dt>Volume</dt><dd>2,3 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-061 TR-108 Grenoble"><h3>PL-061</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>6</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>310 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><article class="card" data-flow-card data-truck="TR-108" data-stage="alert" data-search="PL-062 TR-108 Grenoble"><h3>PL-062</h3><div class="card-route">TR-108 · Grenoble</div><dl class="palette-facts"><div><dt>Pose</dt><dd>7</dd></div><div><dt>Livraison</dt><dd>1</dd></div><div><dt>Poids</dt><dd>280 kg</dd></div><div><dt>Volume</dt><dd>2,4 m³</dd></div></dl><span class="badges"><span class="badge bad">Excès de volume</span></span></article><p class="empty" data-column-empty hidden>Aucune palette</p></section></div>
       <footer>
         <span>Source <code>data/expeditions_camions.csv</code></span>
-        <span>Généré le 16/12/2026 · 14:54 +0100</span>
+        <span>Généré le 16/12/2026 · 15:03 +0100</span>
       </footer>
     </div>
   </main>
