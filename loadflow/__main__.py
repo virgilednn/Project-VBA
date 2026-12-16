@@ -8,10 +8,27 @@ from datetime import datetime
 from pathlib import Path
 from shutil import copy2
 from tempfile import TemporaryDirectory
+from time import sleep
 
 from .domain import Trip, read_rows
 from .render import Renderer
 from .validation import validate_config
+
+INVALID_LABEL = "Données ou paramètres invalides"
+WATCH_ASSETS = (
+    "layout",
+    "style",
+    "logo",
+    "script",
+    "truck",
+    "scene_style",
+    "charts_style",
+    "scene_script",
+    "charts_script",
+    "theme_script",
+)
+POLL_SECONDS = 0.5
+DEBOUNCE_SECONDS = 0.3
 
 
 def source_rows(base, cfg, excel):
@@ -23,11 +40,12 @@ def source_rows(base, cfg, excel):
     return read_rows(base / cfg["paths"]["input"], cfg)
 
 
-def build_pages(base, cfg, rows):
+def build_pages(base, cfg, rows, reload=None):
     """Rend les deux pages avec un même lot et une même date."""
     trips = [Trip.evaluate(code, rows, cfg) for code in cfg["trips"]]
     trips.sort(key=lambda t: t.time)
     renderer = Renderer(base, cfg, trips, rows)
+    renderer.reload_seconds = reload
     stamp = datetime.now().astimezone().strftime("%d/%m/%Y · %H:%M %z")
     return {
         "dashboard": renderer.page("dashboard", renderer.dashboard(), stamp),
@@ -89,7 +107,7 @@ def validate_destinations(base, source_key, output, paths):
             raise ValueError(f"{key} doit être distinct des sources")
 
 
-def generate(base, cfg, *, excel=False):
+def generate(base, cfg, *, excel=False, reload=None):
     """Valide, compose puis publie les deux pages du lot."""
     source_key = "workbook" if excel else "input"
     validate_config(cfg, source_key)
@@ -98,7 +116,7 @@ def generate(base, cfg, *, excel=False):
     validate_destinations(base, source_key, output, paths)
     rows = source_rows(base, cfg, excel)
     display = {**cfg, "paths": {**paths, "input": paths[source_key]}}
-    pages = build_pages(base, display, rows)
+    pages = build_pages(base, display, rows, reload)
     output.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(prefix=".loadflow-", dir=output) as temp:
         files = stage_pages(Path(temp), output, pages, paths)
@@ -106,6 +124,57 @@ def generate(base, cfg, *, excel=False):
     for _, dest, _ in files:
         print(dest)
     return output / paths["dashboard"]
+
+
+def file_signature(path):
+    """Renvoie mtime et taille d’un fichier, ou None s’il est absent."""
+    try:
+        state = path.stat()
+    except OSError:
+        return None
+    return state.st_mtime_ns, state.st_size
+
+
+def watched_paths(base, cfg, config_path, excel):
+    """Liste les sources et modèles à surveiller pour ce lot."""
+    found = [config_path]
+    paths = cfg.get("paths") if isinstance(cfg, dict) else None
+    if isinstance(paths, dict):
+        source = "workbook" if excel else "input"
+        for key in (source, *WATCH_ASSETS):
+            value = paths.get(key)
+            if isinstance(value, str) and value.strip():
+                found.append(base / value)
+    return tuple(dict.fromkeys(path.resolve() for path in found))
+
+
+def watch_signature(paths):
+    """Photographie l’état des fichiers surveillés."""
+    return tuple(file_signature(path) for path in paths)
+
+
+def watch(config_path, cfg, *, excel=False, reload=None, label=INVALID_LABEL):
+    """Surveille les fichiers et régénère les pages après changement."""
+    base = config_path.parent
+    paths = watched_paths(base, cfg, config_path, excel)
+    seen = watch_signature(paths)
+    print("Surveillance active — Ctrl+C pour arrêter.", flush=True)
+    try:
+        while True:
+            sleep(POLL_SECONDS)
+            if watch_signature(paths) == seen:
+                continue
+            sleep(DEBOUNCE_SECONDS)
+            seen = watch_signature(paths)
+            try:
+                fresh = read_config(config_path)
+                generate(base, fresh, excel=excel, reload=reload)
+                paths = watched_paths(base, fresh, config_path, excel)
+                seen = watch_signature(paths)
+            except (ValueError, KeyError, ArithmeticError, OSError) as exc:
+                print(f"{label} — {exc}", file=sys.stderr)
+    except KeyboardInterrupt:
+        return 0
 
 
 def read_config(path):
@@ -126,6 +195,12 @@ def arguments(argv):
     parser.add_argument(
         "--open", action="store_true", help="ouvrir le tableau de bord"
     )
+    parser.add_argument(
+        "--watch", action="store_true", help="régénérer à chaque changement"
+    )
+    parser.add_argument(
+        "--reload", type=int, metavar="S", help="recharger la page (secondes)"
+    )
     return parser.parse_args(argv)
 
 
@@ -141,20 +216,51 @@ def open_dashboard(path):
     return 1
 
 
+def check_reload(args):
+    """Valide l’option de rechargement et son intervalle."""
+    if args.reload is None:
+        return
+    if not args.watch:
+        raise ValueError("--reload nécessite --watch")
+    if not 1 <= args.reload <= 3600:
+        raise ValueError("--reload doit être entre 1 et 3600 secondes")
+
+
+def launch(args, cfg, label):
+    """Génère une fois ou bascule en surveillance selon les options."""
+    dashboard = generate(
+        args.config.parent,
+        cfg,
+        excel=args.excel,
+        reload=args.reload,
+    )
+    if args.watch:
+        if args.open:
+            open_dashboard(dashboard)
+        return watch(
+            args.config,
+            cfg,
+            excel=args.excel,
+            reload=args.reload,
+            label=label,
+        )
+    return open_dashboard(dashboard) if args.open else 0
+
+
 def main(argv=None):
     """Affiche une erreur concise et renvoie un code d’échec exploitable."""
     args = arguments(argv)
-    label = "Données ou paramètres invalides"
+    label = INVALID_LABEL
     try:
+        check_reload(args)
         cfg = read_config(args.config)
         labels = cfg.get("labels") if isinstance(cfg, dict) else None
         if isinstance(labels, dict) and isinstance(labels.get("invalid"), str):
             label = labels["invalid"] or label
-        dashboard = generate(args.config.parent, cfg, excel=args.excel)
+        return launch(args, cfg, label)
     except (ValueError, KeyError, ArithmeticError, OSError) as exc:
         print(f"{label} — {exc}", file=sys.stderr)
         return 1
-    return open_dashboard(dashboard) if args.open else 0
 
 
 if __name__ == "__main__":

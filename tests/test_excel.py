@@ -51,6 +51,16 @@ class ExcelTests(unittest.TestCase):
                 ValueError, value, xml.fromstring(f"<c>{body}</c>"), []
             )
 
+    def test_excel_float_noise(self):
+        """Supprime le bruit binaire des réels enregistrés par Excel."""
+        for raw, expected in (
+            ("2.2000000000000002", "2.2"),
+            ("2.2999999999999998", "2.3"),
+            ("420.0", "420"),
+        ):
+            cell = xml.fromstring(f"<c><v>{raw}</v></c>")
+            self.assertEqual(value(cell, []), expected)
+
     def test_rich_inline_text(self):
         """Conserve les fragments de texte et ignore la phonétique Excel."""
         cell = xml.fromstring(

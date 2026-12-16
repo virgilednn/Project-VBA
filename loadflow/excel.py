@@ -45,6 +45,16 @@ def cell_text(container):
     )
 
 
+def excel_number(raw):
+    """Formate un nombre Excel sans bruit binaire de virgule flottante."""
+    number = Decimal(raw)
+    if not number.is_finite():
+        return raw
+    if number == number.to_integral() and abs(number) < 1e16:
+        return str(int(number))
+    return format(float(number), ".15g")
+
+
 def value(cell, texts):
     """Refuse les formules dont le résultat en cache peut être périmé."""
     kind = cell.get("t", "n")
@@ -62,13 +72,7 @@ def value(cell, texts):
             raise ValueError(f"Texte absent en {cell.get('r')}")
         return texts[idx]
     if kind == "n" and raw:
-        number = Decimal(raw)
-        if (
-            number.is_finite()
-            and number == number.to_integral()
-            and abs(number) < 1e16
-        ):
-            return str(int(number))
+        return excel_number(raw)
     return raw
 
 

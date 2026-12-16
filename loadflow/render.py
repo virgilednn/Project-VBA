@@ -60,6 +60,8 @@ def option(value, label):
 
 
 class Renderer:
+    reload_seconds = None
+
     def __init__(self, base, cfg, trips, rows=()):
         """Charge les ressources locales une seule fois."""
         self.cfg = cfg
@@ -933,6 +935,13 @@ class Renderer:
             "js_charts": assets["charts_script"],
         }
 
+    def reload_meta(self):
+        """Produit la balise de rafraîchissement en mode surveillance."""
+        if not self.reload_seconds:
+            return ""
+        seconds = int(self.reload_seconds)
+        return f'<meta http-equiv="refresh" content="{seconds}">'
+
     def page_values(self, page, content, stamp):
         """Assemble les valeurs de substitution du modèle de page."""
         paths = self.cfg["paths"]
@@ -951,6 +960,7 @@ class Renderer:
             dashboard_current=current if page == "dashboard" else "",
             flow_current=current if page == "flow" else "",
             clock=safe(self.cfg["clock"]),
+            reload_meta=self.reload_meta(),
         )
         return values
 

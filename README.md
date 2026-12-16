@@ -13,6 +13,15 @@ Python 3.11 ou plus récent suffit pour générer les pages. Excel de bureau est
 
 Le lanceur lit le CSV, régénère les deux pages et ouvre le tableau de bord. Pour les consulter sans Python, ouvre [le tableau de bord](web_output/dashboard_expeditions.html) dans ton navigateur et garde les deux HTML ensemble.
 
+Pour mettre à jour les pages automatiquement pendant une séance, lance la surveillance :
+
+```sh
+python3 -m loadflow config.json --watch
+python3 -m loadflow config.json --excel --watch
+```
+
+Le terminal surveille le CSV (ou le classeur avec `--excel`), `config.json` et les modèles `ui/`, puis régénère les deux pages dès qu’un fichier change. Ctrl+C arrête la surveillance. Ajoute `--reload 5` pour que le navigateur se recharge toutes les 5 secondes ; la sélection, les filtres et le thème sont alors réinitialisés, réserve cette option aux démonstrations rapides. Sous Windows, remplace `python3` par `py -3`.
+
 ## Ce que tu dois voir
 
 Le jeu fictif décrit une journée d’exploitation d’un distributeur régional, DistriRhône, basé à Saint-Priest et livrant l’Auvergne-Rhône-Alpes et la Bourgogne-Franche-Comté : 82 palettes, 10 tournées et 3 palettes à quai non affectées. L’horloge d’exploitation est fixée à 14 h pour que la démo soit reproductible. La date de génération en bas de page est celle de ton ordinateur.
