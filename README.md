@@ -8,10 +8,10 @@ Python 3.11 ou plus récent suffit pour générer les pages. Excel de bureau est
 
 | Système | Lanceur | Commande depuis la racine du projet |
 |---|---|---|
-| macOS | Double-clique sur **Lancer LOADFLOW.command** | `python3 -m loadflow config.json --open` |
-| Windows | Double-clique sur **Lancer LOADFLOW.cmd** | `py -3 -m loadflow config.json --open` |
+| macOS | Double-clique sur **Lancer LOADFLOW.command** | `python3 -m loadflow config.json --watch --open` |
+| Windows | Double-clique sur **Lancer LOADFLOW.cmd** | `py -3 -m loadflow config.json --watch --open` |
 
-Le lanceur lit le CSV, régénère les deux pages et ouvre le tableau de bord. Pour les consulter sans Python, ouvre [le tableau de bord](web_output/dashboard_expeditions.html) dans ton navigateur et garde les deux HTML ensemble.
+Le lanceur régénère les deux pages, ouvre le tableau de bord et laisse la surveillance active dans le terminal : chaque export ou sauvegarde met les pages à jour sur le disque, et la page se recharge automatiquement lorsque tu reviens dans le navigateur après être passé par Excel. Ferme la fenêtre du terminal ou fais Ctrl+C pour arrêter la surveillance. Pour les consulter sans Python, ouvre [le tableau de bord](web_output/dashboard_expeditions.html) dans ton navigateur et garde les deux HTML ensemble.
 
 Pour mettre à jour les pages automatiquement pendant une séance, lance la surveillance :
 
@@ -20,7 +20,7 @@ python3 -m loadflow config.json --watch
 python3 -m loadflow config.json --excel --watch
 ```
 
-Le terminal surveille en permanence le CSV, le classeur, `config.json` et les modèles `ui/`, puis régénère les deux pages dès qu’un fichier change. En mode `--watch`, le navigateur se recharge tout seul toutes les 2 secondes ; utilise `--reload 5` pour ralentir ou `--reload 0` pour désactiver ce rechargement. Chaque rechargement réinitialise la sélection, les filtres et le thème ; un ⌘R ou Ctrl+R manuel donne le même résultat. Ctrl+C arrête la surveillance. Sous Windows, remplace `python3` par `py -3`.
+Le terminal surveille en permanence le CSV, le classeur, `config.json` et les modèles `ui/`, puis régénère les deux pages dès qu’un fichier change. En mode `--watch`, la page se recharge automatiquement quand tu reviens dans le navigateur après un passage dans Excel, sans réinitialiser la sélection pendant que tu utilises l’interface. `--reload 5` ajoute en plus un rechargement périodique toutes les 5 secondes, suspendu dès que tu interagis ; `--reload 0` désactive toute actualisation navigateur. La commande doit rester ouverte dans le terminal ; Ctrl+C l’arrête. Sous Windows, remplace `python3` par `py -3`.
 
 ## Ce que tu dois voir
 
@@ -102,7 +102,7 @@ Utilise le point pour les décimales du JSON. Une modification de tournée doit 
 |---|---|
 | No module named loadflow, Can't list, NO TESTS RAN, requirements-dev.lock introuvable | Place le terminal dans le dossier contenant `config.json` et `loadflow/`. |
 | Le fichier HTML n’existe pas | Corrige l’erreur Python affichée, puis relance la génération. |
-| La modification Excel n’apparaît pas | Vérifie que la commande `--watch` est toujours ouverte dans le terminal, sauvegarde et exporte, puis attends le rechargement automatique (2 s) ou fais ⌘R / Ctrl+R. |
+| La modification Excel n’apparaît pas | Vérifie que la commande `--watch` est toujours ouverte dans le terminal, sauvegarde et exporte, puis reviens dans le navigateur (la page se recharge au retour) ou fais ⌘R / Ctrl+R. |
 | Ligne refusée | Vérifie l’ID, le code camion, les nombres positifs, le rang et la colonne Chargée. Les anciennes pages peuvent encore être présentes. |
 | Le double-clic ne lance pas le formulaire | Essaie la macro OuvrirLOADFLOW dans Excel de bureau. La lecture directe reste disponible pour la démo des calculs. |
 | Ruff introuvable | Installe l’outil de développement avec la commande ci-dessous. |

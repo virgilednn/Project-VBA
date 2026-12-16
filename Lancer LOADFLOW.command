@@ -8,4 +8,4 @@ if ! command -v python3 >/dev/null || ! python3 -c 'import sys; sys.exit(sys.ver
     exit 1
 fi
 
-exec python3 -m loadflow config.json --open "$@"
+exec python3 -m loadflow config.json --watch --open "$@"

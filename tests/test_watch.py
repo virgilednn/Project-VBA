@@ -13,7 +13,7 @@ from unittest.mock import patch
 from loadflow.__main__ import (
     generate,
     main,
-    reload_interval,
+    reload_settings,
     watch,
     watched_paths,
 )
@@ -56,20 +56,32 @@ class WatchTests(unittest.TestCase):
         tag = '<meta http-equiv="refresh" content="5">'
         for html in pages:
             self.assertIn(tag, html)
+            self.assertIn("meta[http-equiv=refresh]", html)
         for html in plain:
             self.assertNotIn(tag, html)
 
     def test_reload_default_in_watch_mode(self):
-        """Active le rechargement par défaut en veille, sauf --reload 0."""
+        """Recharge au retour au navigateur en veille, sans minuterie."""
         args = SimpleNamespace(watch=True, reload=None)
-        self.assertEqual(reload_interval(args), 2)
+        self.assertEqual(reload_settings(args), (None, True))
         args.reload = 0
-        self.assertIsNone(reload_interval(args))
+        self.assertEqual(reload_settings(args), (None, False))
         args.reload = 5
-        self.assertEqual(reload_interval(args), 5)
+        self.assertEqual(reload_settings(args), (5, False))
         args.watch = False
         args.reload = None
-        self.assertIsNone(reload_interval(args))
+        self.assertEqual(reload_settings(args), (None, False))
+
+    def test_live_reload_script(self):
+        """Le mode veille recharge la page au retour dans le navigateur."""
+        with TemporaryDirectory() as folder:
+            self.cfg["paths"]["output"] = folder
+            generate(ROOT, self.cfg, live=True)
+            html = (Path(folder) / self.cfg["paths"]["dashboard"]).read_text(
+                "utf-8"
+            )
+        self.assertIn("location.reload", html)
+        self.assertNotIn('http-equiv="refresh"', html)
 
     def test_watch_observes_both_sources(self):
         """La veille surveille le CSV et le classeur en même temps."""

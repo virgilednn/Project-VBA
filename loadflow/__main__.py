@@ -29,7 +29,6 @@ WATCH_ASSETS = (
 )
 POLL_SECONDS = 0.5
 DEBOUNCE_SECONDS = 0.3
-DEFAULT_RELOAD_SECONDS = 2
 
 
 def source_rows(base, cfg, excel):
@@ -41,12 +40,13 @@ def source_rows(base, cfg, excel):
     return read_rows(base / cfg["paths"]["input"], cfg)
 
 
-def build_pages(base, cfg, rows, reload=None):
+def build_pages(base, cfg, rows, reload=None, live=False):
     """Rend les deux pages avec un même lot et une même date."""
     trips = [Trip.evaluate(code, rows, cfg) for code in cfg["trips"]]
     trips.sort(key=lambda t: t.time)
     renderer = Renderer(base, cfg, trips, rows)
     renderer.reload_seconds = reload
+    renderer.live_reload = live
     stamp = datetime.now().astimezone().strftime("%d/%m/%Y · %H:%M %z")
     return {
         "dashboard": renderer.page("dashboard", renderer.dashboard(), stamp),
@@ -108,7 +108,7 @@ def validate_destinations(base, source_key, output, paths):
             raise ValueError(f"{key} doit être distinct des sources")
 
 
-def generate(base, cfg, *, excel=False, reload=None):
+def generate(base, cfg, *, excel=False, reload=None, live=False):
     """Valide, compose puis publie les deux pages du lot."""
     source_key = "workbook" if excel else "input"
     validate_config(cfg, source_key)
@@ -117,7 +117,7 @@ def generate(base, cfg, *, excel=False, reload=None):
     validate_destinations(base, source_key, output, paths)
     rows = source_rows(base, cfg, excel)
     display = {**cfg, "paths": {**paths, "input": paths[source_key]}}
-    pages = build_pages(base, display, rows, reload)
+    pages = build_pages(base, display, rows, reload, live)
     output.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(prefix=".loadflow-", dir=output) as temp:
         files = stage_pages(Path(temp), output, pages, paths)
@@ -153,8 +153,9 @@ def watch_signature(paths):
     return tuple(file_signature(path) for path in paths)
 
 
-def watch(config_path, cfg, *, excel=False, reload=None, label=INVALID_LABEL):
+def watch(config_path, cfg, *, excel=False, browser=None, label=INVALID_LABEL):
     """Surveille les fichiers et régénère les pages après changement."""
+    reload, live = browser or (None, False)
     base = config_path.parent
     paths = watched_paths(base, cfg, config_path)
     seen = watch_signature(paths)
@@ -168,7 +169,7 @@ def watch(config_path, cfg, *, excel=False, reload=None, label=INVALID_LABEL):
             seen = watch_signature(paths)
             try:
                 fresh = read_config(config_path)
-                generate(base, fresh, excel=excel, reload=reload)
+                generate(base, fresh, excel=excel, reload=reload, live=live)
                 paths = watched_paths(base, fresh, config_path)
                 seen = watch_signature(paths)
             except (ValueError, KeyError, ArithmeticError, OSError) as exc:
@@ -202,7 +203,7 @@ def arguments(argv):
         "--reload",
         type=int,
         metavar="S",
-        help="rechargement navigateur en secondes (0 = désactivé)",
+        help="rechargement périodique en secondes (0 = désactivé)",
     )
     return parser.parse_args(argv)
 
@@ -219,25 +220,28 @@ def open_dashboard(path):
     return 1
 
 
-def reload_interval(args):
-    """Valide --reload et applique le rechargement par défaut en veille."""
+def reload_settings(args):
+    """Valide --reload et choisit le rechargement navigateur."""
     if args.reload is not None:
         if not args.watch:
             raise ValueError("--reload nécessite --watch")
         if not 0 <= args.reload <= 3600:
             raise ValueError("--reload doit être entre 0 et 3600 secondes")
-        return args.reload or None
-    return DEFAULT_RELOAD_SECONDS if args.watch else None
+        if args.reload == 0:
+            return None, False
+        return args.reload, False
+    return (None, True) if args.watch else (None, False)
 
 
 def launch(args, cfg, label):
     """Génère une fois ou bascule en surveillance selon les options."""
-    reload = reload_interval(args)
+    reload, live = reload_settings(args)
     dashboard = generate(
         args.config.parent,
         cfg,
         excel=args.excel,
         reload=reload,
+        live=live,
     )
     if args.watch:
         if args.open:
@@ -246,7 +250,7 @@ def launch(args, cfg, label):
             args.config,
             cfg,
             excel=args.excel,
-            reload=reload,
+            browser=(reload, live),
             label=label,
         )
     return open_dashboard(dashboard) if args.open else 0

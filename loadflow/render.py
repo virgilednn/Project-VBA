@@ -52,6 +52,20 @@ REGISTRY_KEYS = (
     "volume",
     "status",
 )
+PERIODIC_RELOAD_JS = (
+    "var m=document.querySelector('meta[http-equiv=refresh]');"
+    "function stop(){if(m)m.remove();}"
+    "addEventListener('pointerdown',stop,{once:true,capture:true});"
+    "addEventListener('keydown',stop,{once:true,capture:true});"
+)
+LIVE_RELOAD_JS = (
+    "var away=false;"
+    "addEventListener('blur',function(){away=true});"
+    "addEventListener('visibilitychange',function(){"
+    "if(document.hidden)away=true});"
+    "addEventListener('focus',function(){"
+    "if(away)setTimeout(function(){location.reload()},1000)});"
+)
 
 
 def option(value, label):
@@ -61,6 +75,7 @@ def option(value, label):
 
 class Renderer:
     reload_seconds = None
+    live_reload = False
 
     def __init__(self, base, cfg, trips, rows=()):
         """Charge les ressources locales une seule fois."""
@@ -936,11 +951,16 @@ class Renderer:
         }
 
     def reload_meta(self):
-        """Produit la balise de rafraîchissement en mode surveillance."""
-        if not self.reload_seconds:
-            return ""
-        seconds = int(self.reload_seconds)
-        return f'<meta http-equiv="refresh" content="{seconds}">'
+        """Produit le script de rafraîchissement navigateur en veille."""
+        if self.reload_seconds:
+            seconds = int(self.reload_seconds)
+            return (
+                f'<meta http-equiv="refresh" content="{seconds}">'
+                f"<script>{PERIODIC_RELOAD_JS}</script>"
+            )
+        if self.live_reload:
+            return f"<script>{LIVE_RELOAD_JS}</script>"
+        return ""
 
     def page_values(self, page, content, stamp):
         """Assemble les valeurs de substitution du modèle de page."""
