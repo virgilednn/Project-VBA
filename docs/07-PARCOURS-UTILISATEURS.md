@@ -2,7 +2,7 @@
 
 ## Responsable de quai • disponible
 
-Ouvrir le tableau, lire le nombre d'alertes et la provenance. Sélectionner TR-208 à la souris ou avec Tab puis Entrée. Relever 3 090 kg et 103 %. Ouvrir Flux d'expédition et repérer PL-009 à PL-011 dans À contrôler. Revenir au planning par navigation directe. Le changement de page réinitialise la sélection.
+Ouvrir le tableau, lire les 6 alertes et la provenance. Sélectionner TR-105 à la souris ou avec Tab puis Entrée. Relever 3 120 kg et 104 %. Ouvrir Flux d'expédition et repérer PL-031 à PL-036 dans À contrôler. Revenir au planning par navigation directe. Le changement de page réinitialise la sélection.
 
 ## Opérateur • livré, vérifié sur Excel Mac (recette Windows à rejouer)
 

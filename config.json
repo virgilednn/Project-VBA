@@ -21,7 +21,21 @@
   "window_min": 45,
   "warning": 0.9,
   "reverse_delivery": true,
-  "expected_pallets": {},
+  "expected_pallets": {
+    "TR-102": [
+      "PL-006",
+      "PL-007",
+      "PL-008",
+      "PL-009",
+      "PL-010",
+      "PL-011",
+      "PL-012",
+      "PL-013",
+      "PL-014",
+      "PL-015",
+      "PL-080"
+    ]
+  },
   "types": {
     "Porteur": {
       "kg": 8000,
@@ -33,29 +47,65 @@
     }
   },
   "trips": {
+    "TR-101": [
+      "Fourgon",
+      "Mâcon",
+      "08:20",
+      "Q03"
+    ],
+    "TR-102": [
+      "Porteur",
+      "Saint-Étienne",
+      "10:45",
+      "Q01"
+    ],
+    "TR-103": [
+      "Fourgon",
+      "Valence",
+      "11:30",
+      "Q05"
+    ],
     "TR-104": [
       "Porteur",
-      "Lyon",
+      "Chambéry",
+      "13:25",
+      "Q02"
+    ],
+    "TR-105": [
+      "Fourgon",
+      "Dijon",
       "14:15",
       "Q04"
     ],
-    "TR-208": [
-      "Fourgon",
-      "Dijon",
-      "14:35",
-      "Q02"
-    ],
-    "TR-315": [
+    "TR-106": [
       "Porteur",
       "Annecy",
-      "15:10",
+      "14:35",
       "Q06"
     ],
-    "TR-412": [
+    "TR-107": [
+      "Porteur",
+      "Clermont-Ferrand",
+      "15:05",
+      "Q01"
+    ],
+    "TR-108": [
       "Fourgon",
       "Grenoble",
-      "16:00",
-      "Q01"
+      "15:40",
+      "Q05"
+    ],
+    "TR-109": [
+      "Porteur",
+      "Bourg-en-Bresse",
+      "16:20",
+      "Q03"
+    ],
+    "TR-110": [
+      "Fourgon",
+      "Vienne",
+      "17:10",
+      "Q04"
     ]
   },
   "labels": {

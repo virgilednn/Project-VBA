@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-16 • Jeu de données d’entreprise réaliste
+
+- Jeu fictif DistriRhône porté à 82 palettes, 10 tournées et 3 palettes à quai, avec départs passés et à venir, surcharge poids, excès de volume, séquence incorrecte, vigilance et palette manquante au départ.
+- Classeur `LOADFLOW.xlsm`, CSV et `config.json` synchronisés ; tests et documentation réalignés (43 tests Python, 10 tests Node).
+
 ## 2026-12-15 • Consolidation P0 et versionnage
 
 - Versionnage du socle complet en commits ciblés, exclusion des fichiers locaux et de l’ancienne copie de classeur.

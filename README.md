@@ -15,32 +15,34 @@ Le lanceur lit le CSV, régénère les deux pages et ouvre le tableau de bord. P
 
 ## Ce que tu dois voir
 
-Le jeu fictif contient 17 palettes et 4 camions. L’horloge d’exploitation est fixée à 14 h pour que la démo soit reproductible. La date de génération en bas de page est celle de ton ordinateur.
+Le jeu fictif décrit une journée d’exploitation d’un distributeur régional, DistriRhône, basé à Saint-Priest et livrant l’Auvergne-Rhône-Alpes et la Bourgogne-Franche-Comté : 82 palettes, 10 tournées et 3 palettes à quai non affectées. L’horloge d’exploitation est fixée à 14 h pour que la démo soit reproductible. La date de génération en bas de page est celle de ton ordinateur.
 
 | Camion | Ce que tu peux vérifier | Résultat attendu |
 |---|---|---|
-| TR-104 Lyon | Sélectionne le camion, compare le schéma et la vue de dessus | 6 palettes chargées et 2 prévues, 6 400 kg sur 8 000 |
-| TR-208 Dijon | Compare les deux jauges | 103 % en poids et 75 % en volume |
-| TR-315 Annecy | Lis les arrêts dans l’ordre de pose | 1, 2, 1 déclenche une erreur de séquence |
-| TR-412 Grenoble | Consulte les contrôles | 58 % en poids, aucune alerte |
+| TR-101 Mâcon | Ouvre le camion et compare la 3D, l’isométrie et la vue de dessus | 5 palettes chargées, 2 250 kg sur 3 000, parti à 08:20 |
+| TR-102 Saint-Étienne | Lis les contrôles prioritaires | 7 060 kg sur 8 000, palette `PL-080` manquante au départ |
+| TR-104 Chambéry | Compare les deux jauges | 7 500 kg sur 8 000 (93,8 %) en vigilance |
+| TR-105 Dijon | Sélectionne le camion, compare les jauges | 3 120 kg sur 3 000 (104 %) et 13,4 m³ sur 16, 4 chargées et 2 prévues |
+| TR-106 Annecy | Lis les arrêts dans l’ordre de pose | 4, 3, 4, 3, 2, 2, 1, 1, 1 déclenche une erreur de séquence |
+| TR-108 Grenoble | Compare les jauges poids et volume | 16,8 m³ sur 16 (105 %) en excès de volume |
 
-**Tableau de bord** affiche les capacités et classe les interventions par gravité puis par heure. Un reste négatif indique un dépassement. **Flux d’expédition** regroupe les cartes par étape. Recherche `PL-011` pour retrouver la palette de Dijon. Réinitialise les filtres pour retrouver les 17 cartes. Les filtres agissent sur la vue, les indicateurs concernent le lot entier.
+**Tableau de bord** affiche les capacités et classe les interventions par gravité puis par heure. Un reste négatif indique un dépassement. **Flux d’expédition** regroupe les cartes par étape. Recherche `PL-035` pour retrouver une palette de Dijon. Réinitialise les filtres pour retrouver les 82 cartes. Les filtres agissent sur la vue, les indicateurs concernent le lot entier.
 
 ## Faire une vraie modification
 
 Le circuit de soutenance commence dans Excel de bureau. Travaille sur une copie du dossier pour garder le jeu de référence intact.
 
 1. Ouvre **data/LOADFLOW.xlsm**. Vérifie la provenance et le code des macros avant de les autoriser pour ce fichier. Ne modifie pas les réglages globaux de sécurité.
-2. Dans **Palettes**, double-clique sur la ligne de PL-011 ou passe par **Développeur → Macros → OuvrirLOADFLOW → Exécuter**. Choisis PL-011 dans le formulaire.
-3. Remplace 980 kg par **800 kg**. Enregistre la fiche. Le formulaire de contrôle permet de vérifier la valeur de 800 et d’exporter le CSV. Confirme son remplacement, autorise le fichier si Excel le demande sur Mac, puis ferme les formulaires et sauvegarde le classeur. La cellule D16 doit contenir 800.
+2. Dans **Palettes**, double-clique sur la ligne de PL-035 ou passe par **Développeur → Macros → OuvrirLOADFLOW → Exécuter**. Choisis PL-035 dans le formulaire.
+3. Remplace 610 kg par **420 kg**. Enregistre la fiche. Le formulaire de contrôle permet de vérifier la valeur de 420 et d’exporter le CSV. Confirme son remplacement, autorise le fichier si Excel le demande sur Mac, puis ferme les formulaires et sauvegarde le classeur. La cellule D40 doit contenir 420.
 4. Relance le lanceur. Si les pages sont déjà ouvertes, actualise-les avec ⌘R sur Mac ou Ctrl+R sur Windows. Regarde aussi le fichier source et l’heure indiqués en bas.
-5. Dijon passe à 2 910 kg, soit **97 %**. La surcharge disparaît, la vigilance reste active car le seuil vaut 90 %. Pour reproduire la surcharge devant le professeur, remets 980, exporte et relance.
+5. Dijon passe à 2 930 kg, soit **97,7 %**. La surcharge disparaît, la vigilance reste active car le seuil vaut 90 %. Pour reproduire la surcharge devant le professeur, remets 610, exporte et relance.
 
-Le détail des formulaires est dans [le guide VBA](vba/README.md). Pour une nouvelle palette, utilise un ID unique comme PL-018. Saisis poids et volume positifs et numéro d’arrêt à partir de 1. Sans camion, laisse la pose vide et indique 0 pour le chargement. Avec un camion, attribue un rang de pose unique dans la tournée.
+Le détail des formulaires est dans [le guide VBA](vba/README.md). Pour une nouvelle palette, utilise un ID unique comme PL-083. Saisis poids et volume positifs et numéro d’arrêt à partir de 1. Sans camion, laisse la pose vide et indique 0 pour le chargement. Avec un camion, attribue un rang de pose unique dans la tournée.
 
 ### Si les macros ne sont pas disponibles
 
-Modifie D16 dans la feuille **Palettes**, sauvegarde le classeur au format .xlsm puis lance la lecture directe.
+Modifie D40 dans la feuille **Palettes**, sauvegarde le classeur au format .xlsm puis lance la lecture directe.
 
 ```sh
 python3 -m loadflow config.json --excel --open
@@ -67,11 +69,11 @@ flowchart LR
 - **loadflow/domain.py** additionne les masses et les volumes de toutes les palettes affectées, même encore au quai. Il divise chaque total par la limite correspondante. Un dépassement de l’une des deux limites suffit. La séquence attendue par défaut est décroissante, par exemple 3, 2, 2, 1. Cette convention suppose une porte arrière et reste à confirmer avec l’enseignant.
 - **loadflow/render.py** utilise les modèles de **ui/** pour fabriquer les deux pages autonomes de **web_output/**. Elles ne surveillent pas Excel en direct. Relance Python après chaque modification. Éditer un HTML à la main ne fonctionne que jusqu’à la génération suivante.
 
-La charge moyenne est (80 + 103 + 35 + 58) / 4 = **69 %**. Chaque camion en alerte compte une fois, même si plusieurs limites sont dépassées. Les **4 palettes prêtes** sont affectées, non chargées et sans alerte de tournée. Les **2 départs imminents** sont ceux de 14 h 15 et 14 h 35, dans les 45 prochaines minutes.
+La charge moyenne est (75 + 88,2 + 65,7 + 93,8 + 104 + 67,5 + 91 + 74 + 81 + 77,7) / 10 = **81,8 %**. Chaque camion en alerte compte une fois, même si plusieurs limites sont dépassées. Les **17 palettes prêtes** sont affectées, non chargées et sans alerte de tournée. Les **2 départs imminents** sont ceux de TR-105 à 14 h 15 et TR-106 à 14 h 35, dans les 45 prochaines minutes.
 
 ## Changer une règle pour la soutenance
 
-Dans **config.json**, repère `types`, puis `Fourgon`, puis `kg`. Remplace 3000 par 3500 et relance avec le CSV initial. Dijon passe à **88,3 %**, Grenoble change aussi car c’est un fourgon. Seule l’erreur d’Annecy reste visible. Rétablis 3000 et relance.
+Dans **config.json**, repère `types`, puis `Fourgon`, puis `kg`. Remplace 3000 par 3500 et relance avec le CSV initial. Dijon passe à **89,1 %** et sort des alertes ; les autres fourgons bénéficient aussi de la limite. L’erreur de séquence d’Annecy et l’excès de volume de Grenoble restent visibles. Rétablis 3000 et relance.
 
 | Clé | Rôle |
 |---|---|

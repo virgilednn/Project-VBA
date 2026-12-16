@@ -58,6 +58,7 @@ class DomainV1Tests(unittest.TestCase):
 
     def test_empty_snapshot(self):
         """Admet un en-tête seul et conserve les camions vides."""
+        self.cfg["expected_pallets"] = {}
         with TemporaryDirectory() as folder:
             path = Path(folder) / "empty.csv"
             path.write_text(HEADER, encoding="utf-8")
@@ -111,10 +112,12 @@ class DomainV1Tests(unittest.TestCase):
 
     def test_configured_priority_and_actions(self):
         """Départage deux anomalies et lit la priorité depuis le JSON."""
-        trip = Trip.evaluate("TR-208", self.rows, self.cfg)
+        trip = Trip.evaluate("TR-105", self.rows, self.cfg)
         self.assertEqual(priority(trip, self.cfg), 1)
         self.assertEqual(action(trip, self.cfg), self.cfg["actions"]["heavy"])
-        self.assertEqual(remaining(trip, self.cfg), (-90, 4))
+        self.assertEqual(
+            remaining(trip, self.cfg), (Decimal("-120"), Decimal("2.6"))
+        )
         trip.issues.insert(0, "order")
         self.assertEqual(action(trip, self.cfg), self.cfg["actions"]["heavy"])
         levels = self.cfg["priority_order"]
@@ -124,9 +127,11 @@ class DomainV1Tests(unittest.TestCase):
     def test_demo_correction(self):
         """Rejoue la limite de Dijon avec un seuil inchangé."""
         self.cfg["types"]["Fourgon"]["kg"] = "3500"
-        trip = Trip.evaluate("TR-208", self.rows, self.cfg)
+        trip = Trip.evaluate("TR-105", self.rows, self.cfg)
         self.assertEqual(trip.issues, [])
-        self.assertEqual(remaining(trip, self.cfg), (Decimal(410), Decimal(4)))
+        self.assertEqual(
+            remaining(trip, self.cfg), (Decimal(380), Decimal("2.6"))
+        )
         self.assertEqual(action(trip, self.cfg), self.cfg["actions"]["ok"])
         self.assertEqual(
             priority(trip, self.cfg), len(self.cfg["priority_order"])
@@ -135,35 +140,37 @@ class DomainV1Tests(unittest.TestCase):
     def test_missing_pallets_from_departure(self):
         """Vérifie les palettes présentes, en retard et au mauvais quai."""
         self.cfg["expected_pallets"] = {
-            "TR-104": ["pl-001", "PL-008", "PL-009", "PL-099"],
+            "TR-109": ["pl-063", "PL-064", "PL-080", "PL-099"],
         }
-        trip = Trip.evaluate("TR-104", self.rows, self.cfg)
+        trip = Trip.evaluate("TR-109", self.rows, self.cfg)
         self.assertEqual(trip.missing, ())
-        self.cfg["clock"] = "14:15"
-        trip = Trip.evaluate("TR-104", self.rows, self.cfg)
-        self.assertEqual(trip.missing, ("PL-008", "PL-009", "PL-099"))
+        self.cfg["clock"] = "16:20"
+        trip = Trip.evaluate("TR-109", self.rows, self.cfg)
+        self.assertEqual(
+            trip.missing, ("pl-063", "PL-064", "PL-080", "PL-099")
+        )
         self.assertEqual(trip.issues, ["absent"])
         self.assertEqual(priority(trip, self.cfg), 1)
 
     def test_expected_pallets_cleared_when_loaded(self):
         """Alerte à l'heure du départ puis disparition après chargement."""
-        self.cfg["expected_pallets"] = {"TR-104": ["PL-007", "PL-008"]}
-        self.cfg["clock"] = "14:15"
-        trip = Trip.evaluate("TR-104", self.rows, self.cfg)
-        self.assertEqual(trip.missing, ("PL-007", "PL-008"))
+        self.cfg["expected_pallets"] = {"TR-109": ["PL-063", "PL-064"]}
+        self.cfg["clock"] = "16:20"
+        trip = Trip.evaluate("TR-109", self.rows, self.cfg)
+        self.assertEqual(trip.missing, ("PL-063", "PL-064"))
         self.assertEqual(trip.issues, ["absent"])
         loaded = [
-            replace(row, loaded=True) if row.code == "PL-007" else row
+            replace(row, loaded=True) if row.code == "PL-063" else row
             for row in self.rows
         ]
-        trip = Trip.evaluate("TR-104", loaded, self.cfg)
-        self.assertEqual(trip.missing, ("PL-008",))
+        trip = Trip.evaluate("TR-109", loaded, self.cfg)
+        self.assertEqual(trip.missing, ("PL-064",))
         self.assertEqual(trip.issues, ["absent"])
         loaded = [
-            replace(row, loaded=True) if row.code == "PL-008" else row
+            replace(row, loaded=True) if row.code == "PL-064" else row
             for row in loaded
         ]
-        trip = Trip.evaluate("TR-104", loaded, self.cfg)
+        trip = Trip.evaluate("TR-109", loaded, self.cfg)
         self.assertEqual((trip.missing, trip.issues), ((), []))
 
     def test_csv_measure_and_truck_errors(self):

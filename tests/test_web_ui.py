@@ -90,24 +90,25 @@ class WebUITests(unittest.TestCase):
     def test_overview_counts(self):
         """Vérifie les KPI de flotte à 14:00 puis à 15:30."""
         data = overview(self.rows, self.trips, self.cfg)
-        self.assertEqual(data["palettes"], 17)
-        self.assertEqual(data["trucks"], 4)
-        self.assertEqual(data["loaded"], 6)
-        self.assertEqual(data["to_load"], 11)
-        self.assertEqual(data["unassigned"], 1)
-        self.assertEqual(data["departed"], 0)
+        self.assertEqual(data["palettes"], 82)
+        self.assertEqual(data["trucks"], 10)
+        self.assertEqual(data["loaded"], 44)
+        self.assertEqual(data["to_load"], 38)
+        self.assertEqual(data["unassigned"], 3)
+        self.assertEqual(data["departed"], 4)
         late = {**self.cfg, "clock": "15:30"}
-        self.assertEqual(overview(self.rows, self.trips, late)["departed"], 3)
+        self.assertEqual(overview(self.rows, self.trips, late)["departed"], 7)
 
     def test_stage_and_truck_counts(self):
         """Compare la répartition par étape et par camion au témoin."""
         self.assertEqual(
             stage_counts(self.rows, self.trips),
-            {"waiting": 1, "assigned": 4, "loading": 6, "alert": 6},
+            {"waiting": 3, "assigned": 17, "loading": 9, "alert": 53},
         )
         counts = truck_counts(self.rows, self.trips)
-        self.assertIn(("", 1), counts)
-        self.assertIn(("TR-104", 8), counts)
+        self.assertIn(("", 3), counts)
+        self.assertIn(("TR-104", 11), counts)
+        self.assertIn(("TR-109", 12), counts)
 
     def test_theme_in_generated_pages(self):
         """Le thème clair par défaut et son bouton sont présents partout."""
@@ -120,27 +121,27 @@ class WebUITests(unittest.TestCase):
             self.assertNotRegex(html, r"https?://")
             self.assertNotRegex(html, r"\$[a-z_]+")
         cards = '<article class="card" data-flow-card'
-        self.assertEqual(flow.count(cards), 17)
+        self.assertEqual(flow.count(cards), 82)
 
     def test_dashboard_3d_default_view(self):
         """Les quatre camions affichent la scène 3D avec 12 emplacements."""
         with TemporaryDirectory() as folder:
             dashboard, _ = self.generate_pages(folder)
         pressed = r'<button type="button" data-view="3d" aria-pressed="true"'
-        self.assertEqual(count(pressed, dashboard), 4)
+        self.assertEqual(count(pressed, dashboard), 10)
         panels = (
-            (r'<div data-view-panel="3d" id="view3d-\d+">', 4),
-            (r'<div data-view-panel="iso" id="iso-\d+" hidden>', 4),
-            (r'<div data-view-panel="plan" id="plan-\d+" hidden>', 4),
-            (r'class="pallet3d ', 16),
-            (r'class="slot3d"', 32),
+            (r'<div data-view-panel="3d" id="view3d-\d+">', 10),
+            (r'<div data-view-panel="iso" id="iso-\d+" hidden>', 10),
+            (r'<div data-view-panel="plan" id="plan-\d+" hidden>', 10),
+            (r'class="pallet3d ', 79),
+            (r'class="slot3d"', 41),
         )
         for pattern, expected in panels:
             self.assertEqual(count(pattern, dashboard), expected, pattern)
         self.assertIn("data-table-palette=", dashboard)
 
     def test_trip_zero_scene_counts(self):
-        """Le premier camion expose six palettes chargées et deux prévues."""
+        """Le premier camion parti expose cinq palettes chargées."""
         with TemporaryDirectory() as folder:
             dashboard, _ = self.generate_pages(folder)
         match = re.search(
@@ -149,11 +150,11 @@ class WebUITests(unittest.TestCase):
         self.assertIsNotNone(match)
         body = match.group(1)
         self.assertIn('id="view3d-0"', body)
-        self.assertEqual(count(r'class="pallet3d loaded"', body), 6)
-        self.assertEqual(count(r'class="pallet3d planned"', body), 2)
+        self.assertEqual(count(r'class="pallet3d loaded"', body), 5)
+        self.assertEqual(count(r'class="pallet3d planned"', body), 0)
 
     def test_registry_and_chart_payload(self):
-        """Le registre compte 17 lignes et le JSON 17 palettes, 4 camions."""
+        """Le registre compte 82 lignes et le JSON 82 palettes, 10 camions."""
         with TemporaryDirectory() as folder:
             dashboard, _ = self.generate_pages(folder)
         registry = re.search(
@@ -162,7 +163,7 @@ class WebUITests(unittest.TestCase):
             dashboard,
         )
         self.assertIsNotNone(registry)
-        self.assertEqual(count(r"<tr>", registry.group(1)), 17)
+        self.assertEqual(count(r"<tr>", registry.group(1)), 82)
         data = re.search(
             r'<script type="application/json" id="chart-data">'
             r"([\s\S]*?)</script>",
@@ -170,8 +171,8 @@ class WebUITests(unittest.TestCase):
         )
         self.assertIsNotNone(data)
         payload = json.loads(data.group(1))
-        self.assertEqual(len(payload["palettes"]), 17)
-        self.assertEqual(len(payload["camions"]), 4)
+        self.assertEqual(len(payload["palettes"]), 82)
+        self.assertEqual(len(payload["camions"]), 10)
 
     def test_chart_builder_controls(self):
         """La section du constructeur et ses contrôles sont rendus."""
@@ -195,11 +196,11 @@ class WebUITests(unittest.TestCase):
             self.assertIn(marker, dashboard, marker)
 
     def many_palettes(self, folder):
-        """Écrit treize palettes sur TR-104 puis génère les pages."""
+        """Écrit treize palettes sur TR-101 puis génère les pages."""
         lines = ["id;truck;kg;m3;rank;stop;loaded\n"]
         for rank in range(1, 14):
             stop = max(1, 4 - (rank - 1) // 4)
-            lines.append(f"PL-{100 + rank};TR-104;100;1;{rank};{stop};0\n")
+            lines.append(f"PL-{100 + rank};TR-101;100;1;{rank};{stop};0\n")
         source = Path(folder) / "many.csv"
         source.write_text("".join(lines), encoding="utf-8")
         self.cfg["paths"]["input"] = str(source)
@@ -214,7 +215,7 @@ class WebUITests(unittest.TestCase):
         )
         self.assertIsNotNone(panel)
         body = panel.group(1)
-        self.assertIn("<code>TR-104</code>", body)
+        self.assertIn("<code>TR-101</code>", body)
         self.assertIn('data-view="plan"', body)
         self.assertIn('data-view="table"', body)
         self.assertNotIn('data-view="3d"', body)

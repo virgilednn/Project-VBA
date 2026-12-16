@@ -303,15 +303,15 @@ test('Aucune règle métier côté JS, rendu Python complet', () => {
   const paths = config.paths;
   const dashboard = read(paths.output, paths.dashboard);
   const flow = read(paths.output, paths.flow);
-  assert.match(dashboard, /class="metric panel average"[\s\S]*69 %/);
+  assert.match(dashboard, /class="metric panel average"[\s\S]*81,8 %/);
   assert.match(dashboard, /class="badge /);
   assert.match(dashboard, /class="priority level-1">Critique</);
   assert.match(dashboard, /style="width:100\.00%"/);
-  assert.match(dashboard, /103 %/);
+  assert.match(dashboard, /104 %/);
   assert.match(flow, /class="badge /);
-  assert.match(flow, /data-result-count>17</);
-  assert.equal((flow.match(/data-flow-card /g) || []).length, 17);
-  for (const [key, expected] of [['waiting', 1], ['assigned', 4], ['loading', 6], ['alert', 6]]) {
+  assert.match(flow, /data-result-count>82</);
+  assert.equal((flow.match(/data-flow-card /g) || []).length, 82);
+  for (const [key, expected] of [['waiting', 3], ['assigned', 17], ['loading', 9], ['alert', 53]]) {
     const pattern = new RegExp('data-stage="' + key + '"', 'g');
     assert.equal((flow.match(pattern) || []).length, expected, 'étape ' + key);
   }
@@ -328,7 +328,7 @@ test('Plan, détail, contrôles et schéma partagent les mêmes index', () => {
     }
   }
   const panels = [...dashboard.matchAll(/<article data-trip="(\d+)"([^>]*)>([\s\S]*?)<\/article>/g)];
-  assert.equal(panels.length, 4);
+  assert.equal(panels.length, 10);
   const panelIndexes = [];
   for (const match of panels) {
     const index = match[1];
@@ -344,13 +344,13 @@ test('Plan, détail, contrôles et schéma partagent les mêmes index', () => {
     assert.deepEqual(shapes, options, 'formes du camion ' + index);
     assert.equal(match[2].includes(' hidden'), index !== '0', 'panneau initial ' + index);
     if (index === '0') {
-      assert.equal((body.match(/<g class="loaded"/g) || []).length, 6);
-      assert.equal((body.match(/<g class="planned"/g) || []).length, 2);
-      assert.equal((body.match(/<g class="free"/g) || []).length, 4);
+      assert.equal((body.match(/<g class="loaded"/g) || []).length, 5);
+      assert.equal((body.match(/<g class="planned"/g) || []).length, 0);
+      assert.equal((body.match(/<g class="free"/g) || []).length, 7);
     }
   }
   const targets = [...dashboard.matchAll(/data-trip-target="(\d+)"/g)].map(item => item[1]);
-  assert.equal(targets.length, 4);
+  assert.equal(targets.length, 10);
   assert.deepEqual([...targets].sort(), [...panelIndexes].sort());
 });
 
@@ -464,22 +464,22 @@ test('Vues 3D par défaut, registre, JSON et constructeur du dashboard', () => {
   const flow = read(config.paths.output, config.paths.flow);
   const count = (pattern, text) => (text.match(pattern) || []).length;
 
-  assert.equal(count(/<button type="button" data-view="3d" aria-pressed="true"/g, dashboard), 4);
-  assert.equal(count(/<div data-view-panel="3d" id="view3d-\d+">/g, dashboard), 4);
-  assert.equal(count(/<div data-view-panel="iso" id="iso-\d+" hidden>/g, dashboard), 4);
-  assert.equal(count(/<div data-view-panel="plan" id="plan-\d+" hidden>/g, dashboard), 4);
-  assert.equal(count(/class="pallet3d /g, dashboard), 16);
-  assert.equal(count(/class="slot3d"/g, dashboard), 32);
+  assert.equal(count(/<button type="button" data-view="3d" aria-pressed="true"/g, dashboard), 10);
+  assert.equal(count(/<div data-view-panel="3d" id="view3d-\d+">/g, dashboard), 10);
+  assert.equal(count(/<div data-view-panel="iso" id="iso-\d+" hidden>/g, dashboard), 10);
+  assert.equal(count(/<div data-view-panel="plan" id="plan-\d+" hidden>/g, dashboard), 10);
+  assert.equal(count(/class="pallet3d /g, dashboard), 79);
+  assert.equal(count(/class="slot3d"/g, dashboard), 41);
 
   const registry = dashboard.match(/<table class="data-table registry-table">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
   assert.ok(registry, 'tableau registre absent');
-  assert.equal(count(/<tr>/g, registry[1]), 17);
+  assert.equal(count(/<tr>/g, registry[1]), 82);
 
   const payloadMatch = dashboard.match(/<script type="application\/json" id="chart-data">([\s\S]*?)<\/script>/);
   assert.ok(payloadMatch, 'JSON chart-data absent');
   const payload = JSON.parse(payloadMatch[1]);
-  assert.equal(payload.palettes.length, 17);
-  assert.equal(payload.camions.length, 4);
+  assert.equal(payload.palettes.length, 82);
+  assert.equal(payload.camions.length, 10);
 
   for (const marker of [
     'id="chart-builder"',

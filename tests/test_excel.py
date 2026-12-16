@@ -19,7 +19,7 @@ class ExcelTests(unittest.TestCase):
         path = ROOT / cfg["paths"]["workbook"]
         rows = read_excel(path, cfg)
         self.assertEqual(rows, read_rows(ROOT / cfg["paths"]["input"], cfg))
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 82)
         with ZipFile(path) as archive:
             self.assertIsNone(archive.testzip())
             project = archive.read("xl/vbaProject.bin")
