@@ -23,6 +23,7 @@ ASSETS = (
     "layout",
     "style",
     "logo",
+    "school_logo",
     "script",
     "truck",
     "scene_style",

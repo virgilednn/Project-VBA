@@ -254,6 +254,37 @@ nav a[aria-current] {
   letter-spacing: .01em;
 }
 .sidebar-clock small + strong + small { text-transform: none; letter-spacing: .01em; font-weight: 500; }
+.sidebar-school {
+  margin-top: auto;
+  display: grid;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--blue) 7%, var(--panel)), var(--panel) 72%);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04);
+}
+.sidebar-school small {
+  color: var(--muted);
+  font: 600 9.5px var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.sidebar-school-card {
+  display: grid;
+  place-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / .08);
+}
+.sidebar-school img {
+  display: block;
+  width: 100%;
+  max-width: 172px;
+  height: auto;
+}
 
 main { margin-left: 232px; min-height: 100vh; }
 .topbar, .page-body {
@@ -1421,6 +1452,7 @@ button.chart-remove { border-color: var(--control-border); }
   nav a { min-height: 38px; padding: 8px 12px; }
   nav a:hover { transform: none; }
   .sidebar-clock { display: none; }
+  .sidebar-school { display: none; }
   .mobile-clock { display: inline-flex; }
   main { margin-left: 0; min-height: 0; }
 }

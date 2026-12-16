@@ -94,6 +94,7 @@ def validate_destinations(base, source_key, output, paths):
         "layout",
         "style",
         "logo",
+        "school_logo",
         "script",
         "truck",
         "scene_style",

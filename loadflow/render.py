@@ -1,6 +1,7 @@
 """Composition des instantanés HTML avec ressources incorporées."""
 
 import json
+from base64 import b64encode
 from html import escape
 from string import Template
 from urllib.parse import quote
@@ -79,6 +80,7 @@ class Renderer:
 
     def __init__(self, base, cfg, trips, rows=()):
         """Charge les ressources locales une seule fois."""
+        self.base = base
         self.cfg = cfg
         self.labels = {k: safe(v) for k, v in cfg["labels"].items()}
         self.trips = trips
@@ -962,6 +964,12 @@ class Renderer:
             return f"<script>{LIVE_RELOAD_JS}</script>"
         return ""
 
+    def school_logo_uri(self):
+        """Encode le logo de l'école pour l'intégrer hors connexion."""
+        path = self.base / self.cfg["paths"]["school_logo"]
+        data = b64encode(path.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{data}"
+
     def page_values(self, page, content, stamp):
         """Assemble les valeurs de substitution du modèle de page."""
         paths = self.cfg["paths"]
@@ -981,6 +989,7 @@ class Renderer:
             flow_current=current if page == "flow" else "",
             clock=safe(self.cfg["clock"]),
             reload_meta=self.reload_meta(),
+            school_logo=self.school_logo_uri(),
         )
         return values
 

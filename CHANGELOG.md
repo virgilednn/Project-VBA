@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-16 • Identité visuelle et recherche persistante
+
+- Logo LOADFLOW retravaillé et emplacement dédié au logo de l’ENIM dans la barre latérale, intégré en data URI pour les pages hors connexion.
+- Recherche et filtres du flux conservés dans le fragment d’URL après rechargement automatique, sans stockage navigateur.
+
 ## 2026-12-16 • Jeu de données d’entreprise réaliste
 
 - Jeu fictif DistriRhône porté à 82 palettes, 10 tournées et 3 palettes à quai, avec départs passés et à venir, surcharge poids, excès de volume, séquence incorrecte, vigilance et palette manquante au départ.

@@ -242,6 +242,52 @@ test('Recherche accentuée, filtres cumulés, zéro résultat et réinitialisati
   assert.equal(noResults.hidden, true);
 });
 
+test('Recherche et filtres restaurés depuis le hash après rechargement', () => {
+  const search = element();
+  const truck = element({filter: 'truck'}, '*');
+  const stage = element({filter: 'stage'}, '*');
+  const count = element();
+  const noResults = element();
+  const reset = element();
+  const first = columnFixture([
+    {search: 'PL-001 TR-101 Mâcon', truck: 'TR-101', stage: 'assigned'},
+    {search: 'PL-002 TR-102 Saint-Étienne', truck: 'TR-102', stage: 'loading'},
+  ]);
+  const second = columnFixture([
+    {search: 'PL-003 Non affectée', truck: '', stage: 'waiting'},
+  ]);
+  const document = element();
+  document.children = {
+    '[data-search-input]': search,
+    '[data-filter]': [truck, stage],
+    '[data-flow-column]': [first.column, second.column],
+    '[data-result-count]': count,
+    '[data-no-results]': noResults,
+    '[data-filter-reset]': reset,
+  };
+  const location = {
+    hash: '#q=SAINT-%C3%89TIENNE&truck=TR-102',
+    pathname: '/flow.html',
+    search: '',
+  };
+  const history = {
+    replaceState(_state, _title, target) {
+      if (target.startsWith('#')) location.hash = target;
+    },
+  };
+  vm.runInNewContext(script, {document, location, history});
+  assert.equal(search.value, 'SAINT-ÉTIENNE');
+  assert.equal(truck.value, 'TR-102');
+  assert.equal(stage.value, '*');
+  assert.equal(count.textContent, 1);
+  assert.deepEqual(first.cards.map(card => card.hidden), [true, false]);
+  assert.deepEqual(second.cards.map(card => card.hidden), [true]);
+  stage.value = 'loading';
+  stage.change();
+  assert.equal(count.textContent, 1);
+  assert.equal(location.hash, '#q=SAINT-%C3%89TIENNE&truck=TR-102&stage=loading');
+});
+
 function assertOffline(content, label) {
   assert.doesNotMatch(content, /https?:\/\//i, label + ' : URL distante');
   assert.doesNotMatch(content, /@import/i, label + ' : import distant');

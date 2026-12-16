@@ -12,6 +12,7 @@ OPTION_KEYS = (
     "layout",
     "style",
     "logo",
+    "school_logo",
     "script",
     "truck",
     "scene_style",
@@ -25,6 +26,8 @@ UI_LABEL_KEYS = frozenset(
     {
         "brand",
         "tagline",
+        "school_caption",
+        "school_alt",
         "dashboard",
         "flow",
         "demo",

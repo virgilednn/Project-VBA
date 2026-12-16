@@ -120,6 +120,50 @@ if (search) {
   }));
   const total = document.querySelector('[data-result-count]');
   const noResults = document.querySelector('[data-no-results]');
+  const viewLocation = typeof globalThis !== 'undefined' && globalThis.location
+    ? globalThis.location : null;
+  const viewHistory = typeof globalThis !== 'undefined' && globalThis.history
+    ? globalThis.history : null;
+
+  function readHash() {
+    if (!viewLocation || !viewLocation.hash) return;
+    const values = {};
+    for (const pair of viewLocation.hash.slice(1).split('&')) {
+      if (!pair) continue;
+      const index = pair.indexOf('=');
+      const key = index >= 0 ? pair.slice(0, index) : pair;
+      const raw = index >= 0 ? pair.slice(index + 1) : '';
+      values[decodeURIComponent(key)] = decodeURIComponent(raw.replace(/\+/g, ' '));
+    }
+    search.value = values.q || '';
+    for (const filter of filters) {
+      const key = filter.dataset.filter;
+      if (key in values) filter.value = values[key];
+    }
+  }
+
+  function writeHash() {
+    if (!viewLocation) return;
+    const pairs = [];
+    if (search.value.trim()) pairs.push('q=' + encodeURIComponent(search.value));
+    for (const filter of filters) {
+      if (filter.value !== '*') {
+        pairs.push(encodeURIComponent(filter.dataset.filter) + '=' +
+          encodeURIComponent(filter.value));
+      }
+    }
+    const suffix = pairs.join('&');
+    const target = suffix ? '#' + suffix : viewLocation.pathname + viewLocation.search;
+    try {
+      if (viewHistory && viewHistory.replaceState) {
+        viewHistory.replaceState(null, '', target);
+      } else {
+        viewLocation.hash = suffix;
+      }
+    } catch (error) {
+      viewLocation.hash = suffix;
+    }
+  }
 
   function updateFlow() {
     const terms = normalizeText(search.value).trim().split(/\s+/);
@@ -138,6 +182,7 @@ if (search) {
     }
     total.textContent = shown;
     noResults.hidden = shown !== 0;
+    writeHash();
   }
 
   search.addEventListener('input', updateFlow);
@@ -148,5 +193,6 @@ if (search) {
     updateFlow();
     search.focus();
   });
+  readHash();
   updateFlow();
 }

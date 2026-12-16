@@ -7,7 +7,7 @@ Le classeur de livraison est [data/LOADFLOW.xlsm](../data/LOADFLOW.xlsm). Le jeu
 | Excel macOS 16.115.2 | Formulaires, navigation et export vérifiés sur le jeu précédent ; classeur du jeu à 82 palettes reconstruit en XML avec macros conservées, recette T2 à rejouer dans Excel |
 | Chaîne Excel → CSV → HTML | Équivalence CSV/classeur vérifiée sur 82 palettes ; scénario CSV 610 → 420 kg : Dijon passe à 2 930 kg (97,7 %) et reste en vigilance |
 | Projet VBA | Les deux objets UserForm ont été reconstruits. Audit statique : les cinq sources de maintenance correspondent au code embarqué du classeur |
-| Python | 50 tests réussis, 10 tests Node réussis, contrôles Ruff check et format réussis |
+| Python | 50 tests réussis, 11 tests Node réussis, contrôles Ruff check et format réussis |
 | Surveillance | Mode `--watch` (CSV et classeur, `config.json` et modèles) avec rechargement navigateur au retour dans l’onglet, rechargement périodique optionnel `--reload N` et désactivation `--reload 0` ; lanceurs macOS et Windows en mode surveillance |
 | Navigateur macOS | Chromium headless : navigation croisée, sélection clavier, plan, filtres et absence de requête externe vérifiés à 1440×900, 1024×768, 768×1024 et 390×844 ; revue visuelle humaine à confirmer |
 | Excel Windows | Recette native à exécuter. Le lanceur Windows et les branches VBA Windows sont fournis |

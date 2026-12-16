@@ -7,6 +7,7 @@
     "layout": "ui/layout.html",
     "style": "ui/style.css",
     "logo": "ui/logo.svg",
+    "school_logo": "ui/logo-enim.png",
     "script": "ui/view.js",
     "truck": "ui/truck.svg",
     "workbook": "data/LOADFLOW.xlsm",
@@ -265,7 +266,9 @@
     "slot_note": "Douze emplacements indicatifs par camion.",
     "trip_pallets": "Palettes",
     "no_palette": "Aucune palette",
-    "open_flow": "Ouvrir le flux d’expédition"
+    "open_flow": "Ouvrir le flux d’expédition",
+    "school_caption": "Projet 3A · Sujet 12",
+    "school_alt": "École Nationale d'Ingénieurs de Metz"
   },
   "priority_order": [
     [
